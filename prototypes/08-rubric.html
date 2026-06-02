@@ -1,0 +1,1342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Rubric — Half a day, one operating doc</title>
+<link rel="stylesheet" href="../shared/base.css" />
+<style>
+  :root {
+    --bg: #f0ece2;
+    --paper: #faf7ee;
+    --paper-2: #e2dbc7;
+    --ink: #221530;
+    --ink-2: #341e48;
+    --muted: #6e667b;
+    --rule: rgba(34, 21, 48, 0.16);
+    --rule-soft: rgba(34, 21, 48, 0.08);
+    --accent: #b4d044;     /* chartreuse */
+    --accent-strong: #93af28;
+    --aubergine: #2c1d3a;
+    --chalk: #efe7d6;
+    --chip-bg: rgba(34,21,48,0.08);
+    --chip-hover: rgba(34,21,48,0.16);
+    --font-display: "Newsreader", Georgia, serif;
+    --font-serif: "Newsreader", Georgia, serif;
+    --font-sans: "Inter Tight", system-ui, sans-serif;
+  }
+  body { background: var(--bg); color: var(--ink); }
+  #app { min-height: 100vh; }
+
+  /* topbar */
+  .topbar {
+    display: grid; grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 16px 32px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--rule);
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(8px);
+  }
+  .brand { display: flex; gap: 10px; align-items: center; }
+  .brand-mark {
+    width: 26px; height: 26px;
+    background: var(--aubergine); color: var(--accent);
+    display: grid; place-items: center;
+    font-family: var(--font-display); font-style: italic; font-size: 14px;
+    border-radius: 4px;
+  }
+  .brand-name { font-family: var(--font-display); font-size: 18px; letter-spacing: -0.005em; }
+  .brand-name em { font-style: italic; color: var(--accent-strong); }
+
+  .seg {
+    display: flex; gap: 0;
+    background: rgba(34,21,48,0.06);
+    border-radius: 999px;
+    padding: 3px;
+    justify-self: center;
+  }
+  .seg button {
+    padding: 7px 14px;
+    border-radius: 999px;
+    color: var(--muted);
+    font-family: "Inter Tight"; font-size: 12px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .seg button.active { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px rgba(34,21,48,0.1); }
+  .seg button .ph {
+    width: 16px; height: 16px; border-radius: 4px;
+    background: rgba(34,21,48,0.1);
+    color: var(--muted);
+    display: grid; place-items: center;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+  }
+  .seg button.active .ph { background: var(--accent); color: var(--aubergine); }
+
+  .right { justify-self: end; display: flex; align-items: center; gap: 14px;
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase;
+  }
+  .av {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--aubergine));
+    color: var(--chalk); display: grid; place-items: center;
+    font-family: var(--font-display); font-style: italic; font-size: 12px;
+  }
+
+  /* ===== 01 BOOK ===== */
+  .book {
+    max-width: 1080px; margin: 0 auto;
+    padding: 48px 40px 96px;
+  }
+  .book-head {
+    display: grid; grid-template-columns: 1.5fr 1fr; gap: 64px;
+    padding-bottom: 36px; border-bottom: 1px solid var(--rule);
+    margin-bottom: 48px;
+  }
+  .book-head h1 {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: clamp(48px, 5.4vw, 80px);
+    line-height: 1; letter-spacing: -0.025em;
+    margin: 0 0 14px;
+    text-wrap: balance;
+  }
+  .book-head h1 em { font-style: italic; color: var(--accent-strong); }
+  .book-head p {
+    font-family: var(--font-serif); font-size: 18px; line-height: 1.55;
+    color: var(--ink-2); margin: 0; max-width: 580px;
+    text-wrap: pretty;
+  }
+  .book-head .side {
+    background: var(--aubergine); color: var(--chalk);
+    padding: 22px; border-radius: 4px;
+    align-self: start;
+  }
+  .book-head .side h4 {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--accent); margin: 0 0 14px;
+  }
+  .book-head .side .row {
+    display: flex; justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(239, 231, 214, 0.15);
+    font-family: var(--font-serif); font-size: 14px;
+  }
+  .book-head .side .row .v { font-style: italic; color: var(--accent); }
+  .book-head .side .price {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(239, 231, 214, 0.3);
+    text-align: right;
+  }
+  .book-head .side .price .n {
+    font-family: var(--font-display); font-size: 32px;
+    letter-spacing: -0.02em;
+    color: var(--chalk);
+  }
+  .book-head .side .price .lbl {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.12em; color: rgba(239, 231, 214, 0.6);
+    text-transform: uppercase;
+  }
+
+  .form-section {
+    margin-bottom: 40px;
+  }
+  .form-section .sh {
+    display: flex; gap: 14px; align-items: baseline;
+    margin-bottom: 18px;
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .form-section .sh .n {
+    font-family: var(--font-display); font-style: italic; font-size: 22px;
+    color: var(--accent-strong);
+  }
+
+  .dim-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+  .dim {
+    padding: 22px 20px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    position: relative;
+  }
+  .dim:hover { border-color: var(--accent-strong); }
+  .dim.selected {
+    background: var(--accent); border-color: var(--accent-strong);
+    color: var(--aubergine);
+  }
+  .dim .nm {
+    font-family: var(--font-display); font-size: 22px;
+    font-weight: 400; margin: 0 0 6px; letter-spacing: -0.005em;
+  }
+  .dim .nm em { font-style: italic; }
+  .dim .desc {
+    font-family: var(--font-serif); font-size: 13px;
+    line-height: 1.45; color: var(--muted); margin: 0;
+    text-wrap: pretty;
+  }
+  .dim.selected .desc { color: rgba(34,21,48,0.7); }
+  .dim .check {
+    position: absolute; top: 12px; right: 12px;
+    width: 18px; height: 18px;
+    border: 1px solid var(--rule);
+    border-radius: 50%;
+  }
+  .dim.selected .check {
+    background: var(--aubergine);
+    border-color: var(--aubergine);
+    color: var(--accent);
+    display: grid; place-items: center;
+    font-size: 10px;
+  }
+
+  .date-row {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;
+  }
+  .date-card {
+    padding: 14px 12px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    text-align: center;
+    cursor: pointer;
+  }
+  .date-card:hover { border-color: var(--accent-strong); }
+  .date-card.selected { background: var(--aubergine); color: var(--chalk); border-color: var(--aubergine); }
+  .date-card .dow {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 4px;
+  }
+  .date-card.selected .dow { color: var(--accent); }
+  .date-card .dd {
+    font-family: var(--font-display); font-size: 28px; line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .date-card .mo {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted); margin-top: 4px;
+  }
+  .date-card.selected .mo { color: var(--accent); }
+
+  .attendees {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 18px 20px;
+  }
+  .attendees .pill-row {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 12px;
+  }
+  .att-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 6px 6px 12px;
+    background: var(--paper-2);
+    border-radius: 999px;
+    font-family: var(--font-serif); font-size: 14px;
+  }
+  .att-pill .role {
+    font-family: "Geist Mono", monospace; font-size: 9px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted);
+    border-left: 1px solid var(--rule);
+    padding-left: 8px; margin-left: 4px;
+  }
+  .att-pill .x { color: var(--muted); padding-right: 4px; }
+  .attendees input {
+    width: 100%; padding: 8px 0;
+    font-family: var(--font-serif); font-size: 15px;
+    background: transparent; outline: none;
+    border: 0;
+  }
+  .attendees input::placeholder { color: rgba(34,21,48,0.4); font-style: italic; }
+
+  .book-foot {
+    margin-top: 36px;
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 24px; border-top: 1px solid var(--rule);
+  }
+  .book-foot .meta {
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .book-foot button {
+    padding: 14px 22px;
+    background: var(--aubergine); color: var(--accent);
+    border-radius: 4px;
+    font-family: "Inter Tight"; font-size: 14px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 10px;
+  }
+  .book-foot button:hover { background: #1b1226; }
+  .book-foot button .ar { transition: transform 0.2s; }
+  .book-foot button:hover .ar { transform: translateX(3px); }
+
+  /* ===== 02 LIVE ===== */
+  .live {
+    height: calc(100vh - 65px);
+    display: grid; grid-template-columns: 320px 1fr 360px;
+  }
+  .live-side {
+    background: var(--aubergine); color: var(--chalk);
+    padding: 24px 22px;
+    overflow: auto;
+    border-right: 1px solid #000;
+  }
+  .live-side .h {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--accent); margin: 0 0 8px;
+  }
+  .live-side h2 {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: 26px; line-height: 1.1; letter-spacing: -0.01em;
+    margin: 0 0 20px;
+  }
+  .live-side h2 em { font-style: italic; color: var(--accent); }
+  .live-side .pp {
+    font-family: var(--font-serif); font-size: 13px; line-height: 1.55;
+    color: rgba(239, 231, 214, 0.7);
+    margin: 0 0 28px;
+    text-wrap: pretty;
+  }
+  .live-side .agenda {
+    counter-reset: ag;
+    list-style: none; padding: 0; margin: 0;
+  }
+  .live-side .agenda li {
+    counter-increment: ag;
+    padding: 12px 0 12px 36px;
+    border-top: 1px solid rgba(239, 231, 214, 0.15);
+    font-family: var(--font-serif); font-size: 14px;
+    line-height: 1.45;
+    color: rgba(239, 231, 214, 0.92);
+    position: relative;
+  }
+  .live-side .agenda li::before {
+    content: counter(ag, decimal-leading-zero);
+    position: absolute; left: 0; top: 12px;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+  }
+  .live-side .agenda li.done {
+    color: rgba(239, 231, 214, 0.4);
+    text-decoration: line-through;
+  }
+  .live-side .agenda li.now {
+    color: var(--accent); font-style: italic;
+  }
+  .live-side .agenda li.now::before {
+    color: var(--chalk);
+    content: counter(ag, decimal-leading-zero) ' ●';
+  }
+
+  .live-stage {
+    background: var(--paper);
+    overflow: auto;
+    padding: 32px 40px 48px;
+    border-right: 1px solid var(--rule);
+  }
+  .stage-h {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 12px;
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .stage-h .live {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--accent-strong);
+  }
+  .stage-h .live .dot {
+    width: 8px; height: 8px; background: var(--accent-strong);
+    border-radius: 50%; animation: pulse 1.6s infinite;
+  }
+  .stage h1 {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: 32px; line-height: 1.1; letter-spacing: -0.015em;
+    margin: 0 0 16px;
+    text-wrap: balance;
+  }
+  .stage h1 em { font-style: italic; color: var(--accent-strong); }
+
+  .live-artifact {
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(34,21,48,0.04);
+  }
+  .live-artifact .a-h {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--rule);
+    background: var(--paper-2);
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .live-artifact .a-h h3 {
+    font-family: var(--font-display); font-size: 20px; font-weight: 400;
+    margin: 0; letter-spacing: -0.005em;
+    color: var(--ink);
+    text-transform: none;
+    letter-spacing: -0.005em;
+  }
+  .live-artifact .a-h h3 em { font-style: italic; color: var(--accent-strong); }
+  .live-artifact .a-body { padding: 24px 28px; }
+
+  .rule-card {
+    margin-bottom: 14px;
+    padding: 14px 16px;
+    background: var(--paper);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 4px 4px 0;
+    animation: pop 0.3s cubic-bezier(.2,.7,.2,1);
+  }
+  @keyframes pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .rule-card.draft {
+    border-left-color: var(--accent-strong);
+    background: rgba(180, 208, 68, 0.08);
+  }
+  .rule-card .rh {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 6px;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .rule-card .rh .ts { color: var(--accent-strong); }
+  .rule-card .rh .tag {
+    background: var(--paper-2); color: var(--ink-2);
+    padding: 2px 7px; border-radius: 3px;
+  }
+  .rule-card .rule {
+    font-family: var(--font-display); font-size: 18px;
+    line-height: 1.35; margin: 0 0 6px;
+    color: var(--ink);
+  }
+  .rule-card .rule em { font-style: italic; color: var(--accent-strong); }
+  .rule-card .who {
+    font-family: var(--font-serif); font-size: 13px;
+    color: var(--muted); font-style: italic;
+    margin: 0;
+  }
+  .rule-card .ex {
+    margin-top: 8px;
+    padding: 8px 12px;
+    background: var(--paper-2);
+    border-radius: 3px;
+    font-family: var(--font-serif); font-size: 13px;
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+  .rule-card .ex .lbl {
+    font-family: "Geist Mono", monospace; font-size: 9px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--accent-strong);
+    margin-right: 6px;
+  }
+
+  /* live right pane: transcript */
+  .live-tx {
+    background: var(--paper);
+    overflow: auto;
+    padding: 24px 22px;
+  }
+  .live-tx .h {
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 14px;
+    display: flex; justify-content: space-between;
+  }
+  .tx-item {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+  .tx-item.captured {
+    background: linear-gradient(90deg, rgba(180,208,68,0.18), transparent);
+    margin: 0 -22px; padding-left: 22px; padding-right: 22px;
+    border-left: 2px solid var(--accent);
+  }
+  .tx-item .who {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--accent-strong); margin-bottom: 4px;
+  }
+  .tx-item.captured .who { color: var(--ink); }
+  .tx-item .who .ts { color: var(--muted); margin-left: 8px; }
+  .tx-item p {
+    font-family: var(--font-serif); font-size: 14px;
+    line-height: 1.5; margin: 0; color: var(--ink-2);
+    text-wrap: pretty;
+  }
+  .tx-item .pulled {
+    margin-top: 6px;
+    font-family: "Geist Mono", monospace; font-size: 9px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--accent-strong);
+  }
+
+  /* ===== 03 ARTIFACT ===== */
+  .art {
+    max-width: 920px; margin: 0 auto;
+    padding: 32px 40px 96px;
+  }
+  .art-head {
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 36px;
+    display: grid; grid-template-columns: 1.6fr 1fr; gap: 48px; align-items: end;
+  }
+  .art-head h1 {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: clamp(48px, 5.4vw, 72px);
+    line-height: 1; letter-spacing: -0.025em;
+    margin: 0 0 12px;
+    text-wrap: balance;
+  }
+  .art-head h1 em { font-style: italic; color: var(--accent-strong); }
+  .art-head .pp {
+    font-family: var(--font-serif); font-style: italic;
+    font-size: 16px; color: var(--muted); margin: 0;
+  }
+  .art-head .meta {
+    text-align: right;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted); line-height: 1.9;
+  }
+  .art-head .meta b { color: var(--ink); }
+
+  /* Ask box */
+  .ask-box {
+    margin-bottom: 36px;
+    background: var(--aubergine); color: var(--chalk);
+    border-radius: 6px;
+    padding: 20px 22px;
+    display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center;
+  }
+  .ask-box h3 {
+    font-family: var(--font-display); font-size: 24px;
+    font-weight: 400; margin: 0 0 4px; letter-spacing: -0.01em;
+  }
+  .ask-box h3 em { font-style: italic; color: var(--accent); }
+  .ask-box p {
+    font-family: var(--font-serif); font-size: 13px;
+    color: rgba(239, 231, 214, 0.7); margin: 0;
+  }
+  .ask-box button {
+    padding: 12px 18px;
+    background: var(--accent); color: var(--aubergine);
+    border-radius: 4px;
+    font-family: "Inter Tight"; font-weight: 500; font-size: 13px;
+  }
+
+  .toc {
+    background: var(--paper); border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 18px 22px;
+    margin-bottom: 32px;
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 24px;
+  }
+  .toc h4 {
+    grid-column: 1 / -1;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); margin: 0 0 6px;
+  }
+  .toc a {
+    font-family: var(--font-serif); font-size: 14px;
+    padding: 4px 0; color: var(--ink);
+    display: flex; justify-content: space-between;
+    text-decoration: none;
+  }
+  .toc a:hover { color: var(--accent-strong); }
+  .toc a .ct {
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    color: var(--muted);
+  }
+
+  .art-section { margin-bottom: 44px; }
+  .art-section .ah {
+    display: flex; gap: 14px; align-items: baseline;
+    margin-bottom: 16px;
+  }
+  .art-section .ah .n {
+    font-family: var(--font-display); font-style: italic;
+    color: var(--accent-strong); font-size: 32px;
+    letter-spacing: -0.02em;
+  }
+  .art-section h2 {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: 32px; line-height: 1.1; letter-spacing: -0.02em;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .art-section h2 em { font-style: italic; color: var(--accent-strong); }
+  .art-section .lede {
+    font-family: var(--font-serif); font-size: 17px; line-height: 1.6;
+    color: var(--ink-2);
+    margin: 0 0 22px;
+    max-width: 700px;
+    text-wrap: pretty;
+  }
+
+  .rule-row {
+    display: grid; grid-template-columns: 40px 1fr; gap: 18px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+  .rule-row .rn {
+    font-family: var(--font-display); font-style: italic;
+    color: var(--accent-strong); font-size: 18px;
+  }
+  .rule-row h4 {
+    font-family: var(--font-display); font-size: 22px;
+    font-weight: 400; line-height: 1.2; letter-spacing: -0.01em;
+    margin: 0 0 8px;
+    text-wrap: balance;
+  }
+  .rule-row h4 em { font-style: italic; color: var(--accent-strong); }
+  .rule-row .body {
+    font-family: var(--font-serif); font-size: 15px;
+    line-height: 1.55; color: var(--ink-2);
+    margin: 0 0 8px; max-width: 720px;
+    text-wrap: pretty;
+  }
+  .rule-row .ex-list {
+    margin-top: 6px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .rule-row .ex {
+    background: var(--paper); border-left: 2px solid var(--accent);
+    padding: 10px 14px;
+    border-radius: 0 3px 3px 0;
+    font-family: var(--font-serif); font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink);
+    font-style: italic;
+  }
+  .rule-row .ex .lbl {
+    font-family: "Geist Mono", monospace; font-size: 9px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--accent-strong);
+    margin-right: 8px;
+    font-style: normal;
+  }
+  .rule-row .ex .lbl.exc { color: #c14a3a; }
+
+  /* Update banner */
+  .update-banner {
+    margin-top: 40px;
+    padding: 22px;
+    background: rgba(180,208,68,0.18);
+    border: 1px solid var(--accent-strong);
+    border-radius: 6px;
+    display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: center;
+  }
+  .update-banner h4 {
+    font-family: var(--font-display); font-size: 20px;
+    font-weight: 400; margin: 0 0 6px;
+    color: var(--ink); letter-spacing: -0.005em;
+  }
+  .update-banner h4 em { font-style: italic; color: var(--accent-strong); }
+  .update-banner p {
+    font-family: var(--font-serif); font-size: 14px;
+    line-height: 1.5; color: var(--ink-2);
+    margin: 0;
+    text-wrap: pretty;
+  }
+  .update-banner .actions {
+    display: flex; gap: 8px;
+  }
+  .update-banner button {
+    padding: 9px 14px;
+    border-radius: 4px;
+    font-family: "Inter Tight"; font-size: 12px; font-weight: 500;
+    background: rgba(34,21,48,0.08); color: var(--ink);
+  }
+  .update-banner button.primary {
+    background: var(--aubergine); color: var(--accent);
+  }
+
+  /* ===== 04 QUERY MODAL ===== */
+  .qm-overlay {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(34, 21, 48, 0.65);
+    backdrop-filter: blur(6px);
+    display: grid; place-items: center;
+    animation: fade 0.2s;
+    padding: 32px;
+  }
+  @keyframes fade { from { opacity: 0; } }
+  .qm {
+    background: var(--bg);
+    border-radius: 8px;
+    max-width: 760px; width: 100%;
+    max-height: 90vh; overflow: auto;
+    padding: 0;
+  }
+  .qm-h {
+    padding: 22px 28px;
+    border-bottom: 1px solid var(--rule);
+    background: var(--aubergine); color: var(--chalk);
+    border-radius: 8px 8px 0 0;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .qm-h .l { display: flex; gap: 10px; align-items: center; }
+  .qm-h h3 {
+    font-family: var(--font-display); font-size: 22px;
+    font-weight: 400; margin: 0;
+  }
+  .qm-h h3 em { font-style: italic; color: var(--accent); }
+  .qm-h .x { color: rgba(239, 231, 214, 0.5); padding: 4px; font-size: 20px; }
+  .qm-body { padding: 28px; }
+  .qm-form {
+    display: flex; gap: 0;
+    background: var(--paper); border: 1px solid var(--rule);
+    border-radius: 4px; overflow: hidden;
+    margin-bottom: 18px;
+  }
+  .qm-form input {
+    flex: 1; padding: 16px 18px;
+    font-family: var(--font-serif); font-size: 17px;
+    background: transparent; outline: none;
+  }
+  .qm-form input::placeholder { color: rgba(34,21,48,0.4); font-style: italic; }
+  .qm-form button {
+    padding: 0 22px;
+    background: var(--aubergine); color: var(--accent);
+    font-family: "Inter Tight"; font-size: 13px; font-weight: 500;
+  }
+  .qm-suggest { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+  .qm-suggest .pill {
+    padding: 6px 12px;
+    background: var(--paper); border: 1px solid var(--rule);
+    border-radius: 999px;
+    font-family: var(--font-serif); font-size: 13px;
+    color: var(--ink-2); font-style: italic;
+    cursor: pointer;
+  }
+  .qm-suggest .pill:hover { background: var(--paper-2); }
+
+  .qm-answer {
+    background: var(--paper);
+    border-left: 3px solid var(--accent-strong);
+    border-radius: 0 4px 4px 0;
+    padding: 22px 24px;
+    margin-bottom: 16px;
+    animation: pop 0.3s;
+  }
+  .qm-answer h4 {
+    font-family: var(--font-display); font-size: 24px;
+    font-weight: 400; margin: 0 0 12px; letter-spacing: -0.01em;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .qm-answer p {
+    font-family: var(--font-serif); font-size: 16px; line-height: 1.6;
+    margin: 0 0 12px; color: var(--ink);
+    text-wrap: pretty;
+  }
+  .qm-answer p em { font-style: italic; color: var(--accent-strong); }
+  .qm-answer .sig {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--rule-soft);
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .qm-source {
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 14px 18px;
+    margin-bottom: 8px;
+  }
+  .qm-source .em {
+    display: flex; justify-content: space-between;
+    margin-bottom: 6px;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .qm-source .em .src { color: var(--ink); font-weight: 500; }
+  .qm-source blockquote {
+    font-family: var(--font-serif); font-style: italic;
+    font-size: 15px; line-height: 1.5;
+    margin: 0; color: var(--ink);
+    border-left: 2px solid var(--accent-strong);
+    padding-left: 12px;
+  }
+
+  @media (max-width: 1000px) {
+    .topbar { grid-template-columns: 1fr auto; }
+    .seg { display: none; }
+    .live { grid-template-columns: 1fr; }
+    .live-side, .live-tx { display: none; }
+    .dim-grid { grid-template-columns: 1fr 1fr; }
+    .date-row { grid-template-columns: repeat(3, 1fr); }
+    .book-head { grid-template-columns: 1fr; gap: 24px; }
+    .art-head { grid-template-columns: 1fr; gap: 16px; }
+  }
+</style>
+<link rel="stylesheet" href="../shared/agent-frame.css" />
+</head>
+<body
+  data-agent-name="Rubric"
+  data-agent-mark="R"
+  data-host-tab="Sarah Mehta — Greenhouse"
+  data-host-url="capacity.greenhouse.io/people/12047"
+  data-accent="#93af28"
+  data-sb-bg="#FAF7EE">
+<div id="app"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+// =========== FIXTURES ===========
+const DIMS = [
+  { id: "hiring", nm: "<em>Hiring</em>", desc: "Codify how you decide who gets the offer.", ct: "8–10 attendees", hrs: "Half day" },
+  { id: "pricing", nm: "<em>Pricing</em>", desc: "Floors, discounts, when to walk away.", ct: "5–6 attendees", hrs: "Half day" },
+  { id: "vendor", nm: "<em>Vendor</em>", desc: "Build vs. buy. Renewal vs. churn.", ct: "4–6 attendees", hrs: "Half day" },
+  { id: "planning", nm: "<em>Planning</em>", desc: "What goes in the roadmap. What gets cut.", ct: "8–12 attendees", hrs: "Full day" },
+];
+
+const DATES = [
+  { dow: "Tue", dd: "27", mo: "May" },
+  { dow: "Fri", dd: "30", mo: "May" },
+  { dow: "Tue", dd: "03", mo: "Jun" },
+  { dow: "Thu", dd: "05", mo: "Jun" },
+  { dow: "Tue", dd: "10", mo: "Jun" },
+];
+
+const ATTENDEES = [
+  { nm: "Maya Okafor", role: "CEO" },
+  { nm: "Sam Chen", role: "COO" },
+  { nm: "Priya Sundaram", role: "VP Sales" },
+  { nm: "Dani Brooks", role: "Eng Lead" },
+  { nm: "Jamie Cole", role: "VP Product" },
+  { nm: "Elena Vasquez", role: "Dir, CS" },
+];
+
+// Live workshop captured rules (drawn into the artifact)
+const LIVE_RULES = [
+  { ts: "10:22", tag: "Rule", title: "We hire for the role <em>after</em> the next one, not the current one.", who: "Drawn from Maya (3 examples)", state: "set" },
+  { ts: "10:38", tag: "Rule", title: "Strong reference > strong interview, every time.", who: "Sam introduced; Dani and Priya both confirmed.", state: "set",
+    ex: "Marisol (Head of Eng): we extended an offer 36 hours after the reference, before final loop. She was our best hire of 2025." },
+  { ts: "10:54", tag: "Exception", title: "Unless the reference comes from <em>only one</em> source.", who: "Jamie raised this; Maya agreed.", state: "set",
+    ex: "Liam (declined: only Jamie's prior colleague referenced him. We waited; he had a re-org pattern Jamie couldn't see.)" },
+  { ts: "11:12", tag: "Rule", title: "If two strong yeses include a soft no, the soft no wins.", who: "Priya: 'soft no's are how I read polite anti-signal.'", state: "draft" },
+];
+
+const ARTIFACT_SECTIONS = [
+  {
+    n: "01",
+    title: "How we decide <em>who</em> we interview",
+    lede: "We do not waste senior time on first-pass screening. The rules below establish the bar we apply before a candidate enters the room with two or more of us.",
+    rules: [
+      {
+        n: "1.1",
+        title: "We hire for the role <em>after</em> the next one, not the current one.",
+        body: "Capacity is doubling. The job a hire is interviewing for will not be the same job 12 months in. We optimize for the trajectory, not the current spec.",
+        examples: [
+          { kind: "ex", text: "Marisol's hire (Head of Eng, Mar 2026) — interviewed against a 30-person team. She'll be running 60 by Q4." },
+          { kind: "exc", text: "Exception: Closing roles where we hire someone purely to discharge a known queue. Those we hire for the queue." },
+        ],
+      },
+      {
+        n: "1.2",
+        title: "Strong reference outweighs strong interview, every time.",
+        body: "Two unprompted references from people who've worked with the candidate at scale matter more than any single interview signal. If references are weak, we slow down regardless of how good the loop felt.",
+        examples: [
+          { kind: "ex", text: "Marisol: we extended an offer 36 hours after references, before the final loop closed." },
+          { kind: "exc", text: "Exception: when the only reference comes from a single source on the team. Then we wait." },
+        ],
+      },
+    ],
+  },
+  {
+    n: "02",
+    title: "How we read the <em>signal</em> in the loop",
+    lede: "What gets weighted, what gets discounted, and what should make us stop the loop early.",
+    rules: [
+      {
+        n: "2.1",
+        title: "If two strong yeses include a soft no, the <em>soft no</em> wins.",
+        body: "A muted no — 'I'd be fine working with them' — from someone whose taste we trust is almost always the most accurate read. We do not negotiate this signal away by pointing at the two strong yeses.",
+        examples: [
+          { kind: "ex", text: "Bryan (declined Q3 24): two strong yeses, Sam's soft no. Six months later we learned the soft no was the right signal." },
+        ],
+      },
+      {
+        n: "2.2",
+        title: "Founder/CEO does <em>not</em> attend the final loop.",
+        body: "Maya's presence over-weights one signal and under-weights the team's. She joins the offer conversation, not the assessment.",
+        examples: [],
+      },
+    ],
+  },
+  {
+    n: "03",
+    title: "How we decide on the <em>offer</em>",
+    lede: "Compensation, leveling, and the equity philosophy we use.",
+    rules: [
+      {
+        n: "3.1",
+        title: "Pay <em>top-of-market</em> for the role we expect them to grow into.",
+        body: "Borrowed from Eliza Hartwell's compensation philosophy. We've seen it in practice on three hires and have never regretted it.",
+        examples: [
+          { kind: "ex", text: "Drawn from Lodestar Pattern 07 (Eliza Hartwell's comp philosophy) — see source." },
+        ],
+      },
+    ],
+  },
+];
+
+const ANSWERS = {
+  "Should we hire Sarah for VP Eng?": {
+    title: "Probably yes — but only if you can resolve Sam's soft no.",
+    body: [
+      "Sarah's references are strong on both axes the rubric weights: scaled team to 80+, strong public reputation among peers. That's the <em>1.2 strong reference</em> bar cleared.",
+      "Sam's note in the final loop reads as the soft no the rubric singles out (<em>section 2.1</em>). The rule is unambiguous: a soft no from someone whose taste you trust wins, even against two strong yeses.",
+      "Recommendation: don't extend the offer yet. Bring Sam back for a working session with Sarah and re-read the signal after. If the soft no holds, the rubric says pass.",
+    ],
+    sources: [
+      { src: "Rule 1.2 · Strong reference outweighs strong interview", when: "Set at workshop, May 27", quote: "Two unprompted references from people who've worked with the candidate at scale matter more than any single interview signal." },
+      { src: "Rule 2.1 · The soft no wins", when: "Set at workshop, May 27", quote: "A muted no from someone whose taste we trust is almost always the most accurate read. We do not negotiate this signal away." },
+      { src: "Example: Bryan, Q3 2024", when: "Workshop example", quote: "Two strong yeses, Sam's soft no. Six months later we learned the soft no was the right signal." },
+    ],
+  },
+};
+
+// =========== APP ===========
+function App() {
+  const [view, setView] = useState("book");
+  const [showQuery, setShowQuery] = useState(false);
+  return (
+    <>
+      <header className="topbar">
+        <div className="brand">
+          <div className="brand-mark">R</div>
+          <div className="brand-name"><em>Rubric</em></div>
+        </div>
+        <div className="seg">
+          <button className={view==="book"?"active":""} onClick={() => setView("book")}>
+            <span className="ph">1</span> Book
+          </button>
+          <button className={view==="live"?"active":""} onClick={() => setView("live")}>
+            <span className="ph">2</span> In session
+          </button>
+          <button className={view==="art"?"active":""} onClick={() => setView("art")}>
+            <span className="ph">3</span> Artifact
+          </button>
+        </div>
+        <div className="right">
+          <span>Capacity · Hiring Rubric</span>
+          <div className="av">M</div>
+        </div>
+      </header>
+
+      {view === "book" && <Book go={() => setView("live")} />}
+      {view === "live" && <Live go={() => setView("art")} />}
+      {view === "art" && <Artifact onAsk={() => setShowQuery(true)} />}
+
+      {showQuery && <Query onClose={() => setShowQuery(false)} />}
+    </>
+  );
+}
+
+// ====== BOOK ======
+function Book({ go }) {
+  const [dim, setDim] = useState("hiring");
+  const [date, setDate] = useState(0);
+  const [attendees, setAttendees] = useState(ATTENDEES);
+  const [newName, setNewName] = useState("");
+  const d = DIMS.find(x => x.id === dim);
+  return (
+    <main className="book" data-screen-label="01 Book a session">
+      <header className="book-head">
+        <div>
+          <div style={{fontFamily:"Geist Mono, monospace", fontSize: 11, letterSpacing:"0.14em", textTransform:"uppercase", color:"var(--accent-strong)", marginBottom: 16}}>Book a workshop · Half day · One-page intake</div>
+          <h1>Half a day in a room. One <em>operating doc</em> you keep using.</h1>
+          <p>A facilitated session that turns your team's tacit judgment into a structured artifact — rules, exceptions, examples — that lives in your tools and stays current.</p>
+        </div>
+        <aside className="side">
+          <h4>Your session</h4>
+          <div className="row"><span>Dimension</span><span className="v" dangerouslySetInnerHTML={{__html: d.nm.replace(/<\/?em>/g,"")}}/></div>
+          <div className="row"><span>Format</span><span className="v">{d.hrs}</span></div>
+          <div className="row"><span>Date</span><span className="v">{DATES[date].dow}, {DATES[date].mo} {DATES[date].dd}</span></div>
+          <div className="row"><span>Attendees</span><span className="v">{attendees.length}</span></div>
+          <div className="price">
+            <div className="n">$18,500</div>
+            <div className="lbl">Workshop · Artifact · 30-day support</div>
+          </div>
+        </aside>
+      </header>
+
+      <section className="form-section">
+        <div className="sh"><span className="n">01</span><span>Choose a dimension to capture</span></div>
+        <div className="dim-grid">
+          {DIMS.map(x => (
+            <div key={x.id} className={`dim ${dim === x.id ? "selected" : ""}`} onClick={() => setDim(x.id)}>
+              <div className="check">{dim === x.id ? "✓" : ""}</div>
+              <h3 className="nm" dangerouslySetInnerHTML={{__html: x.nm}}/>
+              <p className="desc">{x.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="form-section">
+        <div className="sh"><span className="n">02</span><span>Pick a date</span></div>
+        <div className="date-row">
+          {DATES.map((d2, i) => (
+            <div key={i} className={`date-card ${date === i ? "selected" : ""}`} onClick={() => setDate(i)}>
+              <div className="dow">{d2.dow}</div>
+              <div className="dd">{d2.dd}</div>
+              <div className="mo">{d2.mo}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="form-section">
+        <div className="sh"><span className="n">03</span><span>Who's in the room</span></div>
+        <div className="attendees">
+          <div className="pill-row">
+            {attendees.map((a, i) => (
+              <div className="att-pill" key={a.nm}>
+                {a.nm}<span className="role">{a.role}</span>
+                <button className="x" onClick={() => setAttendees(attendees.filter((_,j)=>j!==i))}>×</button>
+              </div>
+            ))}
+          </div>
+          <input
+            type="text"
+            value={newName}
+            onChange={e => setNewName(e.target.value)}
+            onKeyDown={e => {
+              if (e.key === "Enter" && newName.trim()) {
+                setAttendees([...attendees, { nm: newName.trim(), role: "—" }]);
+                setNewName("");
+              }
+            }}
+            placeholder="Add a name and press Enter…"
+          />
+        </div>
+      </section>
+
+      <div className="book-foot">
+        <div className="meta">A facilitator will reach out within 24 hours · Cancel up to 7 days before</div>
+        <button onClick={go}>Confirm workshop <span className="ar">→</span></button>
+      </div>
+    </main>
+  );
+}
+
+// ====== LIVE ======
+function Live({ go }) {
+  const [tick, setTick] = useState(LIVE_RULES.length); // pre-loaded
+  // simulate ticking — for demo, all rules are in. We'll just animate slight pulse via class.
+  return (
+    <main className="live" data-screen-label="02 In session">
+      <aside className="live-side">
+        <div className="h">Facilitator surface · projected to room</div>
+        <h2>Capacity <em>Hiring</em> Rubric · live</h2>
+        <p className="pp">11:24 AM · 4h 36m into a 5h session · 17 quotes captured · 8 rules drafted, 3 confirmed</p>
+        <ol className="agenda">
+          <li className="done">Why we're capturing this. What we'll leave with.</li>
+          <li className="done">When does Maya say yes after one conversation? Three examples.</li>
+          <li className="done">When does Sam say no? Three examples.</li>
+          <li className="now">When does the loop disagree, and who wins?</li>
+          <li>Exceptions: the rules behind the rules.</li>
+          <li>Pressure-test on three open roles right now.</li>
+          <li>Close: what we'll re-read this against in 60 days.</li>
+        </ol>
+        <button onClick={go} style={{
+          marginTop: 28, width: "100%",
+          padding: "12px",
+          background: "var(--accent)", color: "var(--aubergine)",
+          borderRadius: 4, fontFamily: "Inter Tight", fontWeight: 500, fontSize: 13
+        }}>End session — open artifact →</button>
+      </aside>
+
+      <section className="live-stage stage">
+        <div className="stage-h">
+          <div>Workshop · in progress</div>
+          <div className="live"><span className="dot"></span>Live · being captured</div>
+        </div>
+        <h1>What's becoming <em>the Capacity Hiring Rubric</em>.</h1>
+        <p style={{fontFamily:"var(--font-serif)", fontSize: 16, color: "var(--ink-2)", margin: "0 0 24px", maxWidth: 580, textWrap: "pretty"}}>
+          Live structuring of what the room is agreeing to. Rules appear as the facilitator codifies the room's consensus. The team can see what's being committed to before it's committed to.
+        </p>
+
+        <div className="live-artifact">
+          <header className="a-h">
+            <h3>Draft: <em>Capacity Hiring Rubric</em></h3>
+            <span>Auto-saving · {tick} entries</span>
+          </header>
+          <div className="a-body">
+            {LIVE_RULES.map((r, i) => (
+              <div className={`rule-card ${r.state === "draft" ? "draft" : ""}`} key={i}>
+                <div className="rh">
+                  <span><span className="ts">{r.ts}</span> · {r.tag}</span>
+                  <span className="tag">{r.state === "draft" ? "Draft — needs confirm" : "Confirmed"}</span>
+                </div>
+                <p className="rule" dangerouslySetInnerHTML={{__html: r.title}}/>
+                <p className="who">{r.who}</p>
+                {r.ex && <div className="ex"><span className="lbl">EXAMPLE</span>{r.ex}</div>}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <aside className="live-tx">
+        <div className="h">
+          <span>Live transcript</span>
+          <span style={{color:"var(--accent-strong)"}}>● capturing</span>
+        </div>
+        <div className="tx-item">
+          <div className="who">Sam <span className="ts">11:11</span></div>
+          <p>"For me the soft no thing is real. I don't say no often, but when I say I'd be fine I usually mean it would be a mistake. We've talked ourselves out of that read three times."</p>
+        </div>
+        <div className="tx-item captured">
+          <div className="who">Priya <span className="ts">11:12</span></div>
+          <p>"Soft no's are how I read polite anti-signal too. Bryan was textbook. Two yeses, Sam soft no'd, we hired him anyway, six months later it was a problem."</p>
+          <div className="pulled">↑ Pulled into Rule 2.1 (draft)</div>
+        </div>
+        <div className="tx-item captured">
+          <div className="who">Maya <span className="ts">11:14</span></div>
+          <p>"I want this in the rubric. If two yeses come back with a soft no from someone whose taste we trust, the soft no wins. We don't negotiate it down."</p>
+          <div className="pulled">↑ Pulled into Rule 2.1 (draft)</div>
+        </div>
+        <div className="tx-item">
+          <div className="who">Dani <span className="ts">11:18</span></div>
+          <p>"How do we define 'taste we trust'? Could be a hand-wave."</p>
+        </div>
+        <div className="tx-item">
+          <div className="who">Maya <span className="ts">11:19</span></div>
+          <p>"Anyone in the loop who's been right on a hire we ended up unhappy about. I'd put Sam, Priya, you, Jamie."</p>
+        </div>
+        <div className="tx-item">
+          <div className="who">Sam <span className="ts">11:22</span></div>
+          <p>"Should we have an example of when the soft no was wrong, just so the rule has tension?"</p>
+        </div>
+      </aside>
+    </main>
+  );
+}
+
+// ====== ARTIFACT ======
+function Artifact({ onAsk }) {
+  return (
+    <main className="art" data-screen-label="03 Captured artifact">
+      <header className="art-head">
+        <div>
+          <div style={{fontFamily:"Geist Mono, monospace", fontSize: 11, letterSpacing:"0.14em", textTransform:"uppercase", color:"var(--accent-strong)", marginBottom: 14}}>Captured artifact · v1.0 · Living document</div>
+          <h1>The Capacity <em>Hiring Rubric</em>.</h1>
+          <p className="pp">Codified from a half-day workshop with six people on May 27, 2026. Five rules, four exceptions, eleven examples. Last queried 2 days ago.</p>
+        </div>
+        <div className="meta">
+          <div><b>v1.0</b> · published May 27</div>
+          <div><b>14</b> queries · last 30 days</div>
+          <div><b>2</b> proposed updates</div>
+          <div><b>6</b> contributors</div>
+        </div>
+      </header>
+
+      <div className="ask-box">
+        <div>
+          <h3>Test the rubric on a <em>real</em> hire.</h3>
+          <p>"Should we hire Sarah for VP Eng?" — answered with rules + examples from this artifact.</p>
+        </div>
+        <button onClick={onAsk}>Ask the rubric →</button>
+      </div>
+
+      <nav className="toc">
+        <h4>Contents</h4>
+        {ARTIFACT_SECTIONS.map(s => (
+          <a key={s.n} href={`#${s.n}`}>
+            <span><span style={{color:"var(--accent-strong)", fontStyle:"italic"}}>{s.n}.</span> {s.title.replace(/<[^>]+>/g,"")}</span>
+            <span className="ct">{s.rules.length} rules</span>
+          </a>
+        ))}
+      </nav>
+
+      {ARTIFACT_SECTIONS.map(s => (
+        <section className="art-section" id={s.n} key={s.n}>
+          <div className="ah">
+            <span className="n">{s.n}</span>
+            <h2 dangerouslySetInnerHTML={{__html: s.title}}/>
+          </div>
+          <p className="lede">{s.lede}</p>
+          {s.rules.map(r => (
+            <div className="rule-row" key={r.n}>
+              <div className="rn">{r.n}</div>
+              <div>
+                <h4 dangerouslySetInnerHTML={{__html: r.title}}/>
+                <p className="body">{r.body}</p>
+                {r.examples.length > 0 && (
+                  <div className="ex-list">
+                    {r.examples.map((e, i) => (
+                      <div className="ex" key={i}>
+                        <span className={`lbl ${e.kind}`}>{e.kind === "ex" ? "Example" : "Exception"}</span>
+                        {e.text}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          ))}
+        </section>
+      ))}
+
+      <div className="update-banner" data-screen-label="04 Update flow">
+        <div>
+          <div style={{fontFamily:"Geist Mono, monospace", fontSize: 10, letterSpacing:"0.14em", textTransform:"uppercase", color: "var(--accent-strong)", marginBottom: 6}}>Proposed update · from Priya · 2 days ago</div>
+          <h4>Add an exception to Rule <em>2.1</em>: the soft no doesn't win in board hires.</h4>
+          <p>"Carla — board reference loop. Sam's soft no was inside-baseline. We hired her anyway and she's been our best board hire. Let's add this as an explicit exception."</p>
+        </div>
+        <div className="actions">
+          <button>Reject</button>
+          <button>Discuss</button>
+          <button className="primary">Add to rubric ✓</button>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+// ====== QUERY MODAL ======
+function Query({ onClose }) {
+  const [q, setQ] = useState("");
+  const [sub, setSub] = useState(null);
+  const ref = useRef(null);
+  useEffect(() => { ref.current?.focus(); }, []);
+  const ask = (t) => { setQ(t); setSub(t); };
+  const a = sub ? (ANSWERS[sub] || ANSWERS["Should we hire Sarah for VP Eng?"]) : null;
+  return (
+    <div className="qm-overlay" onClick={onClose}>
+      <div className="qm" onClick={e => e.stopPropagation()} data-screen-label="05 Ask the rubric">
+        <header className="qm-h">
+          <div className="l">
+            <div style={{
+              width: 22, height: 22, background: "var(--accent)", color: "var(--aubergine)",
+              borderRadius: 4, display: "grid", placeItems: "center",
+              fontFamily: "var(--font-display)", fontStyle: "italic", fontSize: 12
+            }}>R</div>
+            <h3>Ask <em>the rubric</em></h3>
+          </div>
+          <button className="x" onClick={onClose}>×</button>
+        </header>
+        <div className="qm-body">
+          <form className="qm-form" onSubmit={(e) => { e.preventDefault(); if (q.trim()) ask(q); }}>
+            <input
+              ref={ref}
+              type="text"
+              value={q}
+              onChange={e => setQ(e.target.value)}
+              placeholder="Should we hire Sarah for VP Eng?"
+            />
+            <button type="submit">Ask</button>
+          </form>
+          <div className="qm-suggest">
+            <div className="pill" onClick={() => ask("Should we hire Sarah for VP Eng?")}>Should we hire Sarah for VP Eng?</div>
+            <div className="pill" onClick={() => ask("Should Maya attend the final loop for the Head of Design search?")}>Should Maya attend the final loop?</div>
+            <div className="pill" onClick={() => ask("How seriously should we take a soft no from someone who's new to the org?")}>Soft no from someone new to the org?</div>
+          </div>
+
+          {a && (
+            <>
+              <p style={{fontFamily:"var(--font-serif)", fontSize:14, color:"var(--muted)", fontStyle:"italic", margin:"4px 0 12px"}}>You asked: <i>"{sub}"</i></p>
+              <div className="qm-answer">
+                <h4>{a.title}</h4>
+                {a.body.map((p, i) => <p key={i} dangerouslySetInnerHTML={{__html: p}}/>)}
+                <div className="sig">Reasoned from {a.sources.length} rubric sources · Confidence: High</div>
+              </div>
+              <div style={{fontFamily:"Geist Mono, monospace", fontSize: 11, letterSpacing:"0.14em", textTransform:"uppercase", color:"var(--muted)", margin:"16px 0 10px"}}>Grounded in</div>
+              {a.sources.map((s, i) => (
+                <div className="qm-source" key={i}>
+                  <div className="em"><span className="src">{s.src}</span><span>{s.when}</span></div>
+                  <blockquote>"{s.quote}"</blockquote>
+                </div>
+              ))}
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("app")).render(<App />);
+</script>
+<template id="agent-onboarding">
+<section data-step="welcome">
+  <div class="sb-eyebrow">Rubric · New install</div>
+  <h1 class="sb-h1">Half a day in a room. One <em>operating doc</em> you keep using.</h1>
+  <p class="sb-lede">A facilitated workshop that turns your team&#39;s tacit judgment into a structured, queryable artifact.</p>
+  <div class="sb-rows">
+    <div class="sb-row"><span class="k">01</span><div><div class="t">Book a session</div><div class="d">Pick a dimension (hiring/pricing/vendors), date, attendees.</div></div></div>
+    <div class="sb-row"><span class="k">02</span><div><div class="t">Live capture</div><div class="d">Facilitator codifies the room&#39;s consensus in real time.</div></div></div>
+    <div class="sb-row"><span class="k">03</span><div><div class="t">Queryable artifact</div><div class="d">Rules + exceptions + examples. Stays current.</div></div></div>
+  </div>
+  <div class="sb-actions" style="">
+    <button class="sb-btn" data-next>Book a workshop</button>
+    <button class="sb-skip" data-next>Skip onboarding</button>
+  </div>
+</section>
+<section data-step="perms">
+  <div class="sb-eyebrow">Permissions</div>
+  <h2 class="sb-h2">Two <em>permissions</em> and we're off.</h2>
+  <p class="sb-lede">Granular by surface. Revoke any time.</p>
+  <div class="sb-perm">
+    <div class="sb-perm-ic">⊙</div>
+    <div class="sb-perm-body"><div class="sb-perm-t">ATS / project tool</div><div class="sb-perm-d">We surface the rubric in context — like next to a candidate.</div></div>
+    <button class="sb-perm-allow" data-perm-allow>Allow</button>
+  </div>
+  <div class="sb-perm">
+    <div class="sb-perm-ic">⊙</div>
+    <div class="sb-perm-body"><div class="sb-perm-t">Team membership</div><div class="sb-perm-d">So updates land with the right reviewers.</div></div>
+    <button class="sb-perm-allow" data-perm-allow>Allow</button>
+  </div>
+  <div class="sb-actions" style="margin-top: 28px;">
+    <button class="sb-btn" data-next>Continue</button>
+    <button class="sb-skip" data-back>Back</button>
+  </div>
+</section>
+<section data-step="live">
+  <div class="sb-eyebrow">✓ Set up</div>
+  <h1 class="sb-h2">Open any candidate to <em>query the rubric</em>.</h1>
+  <p class="sb-lede">On any candidate page, the sidebar surfaces which rules apply, which fire, and what the rubric says.</p>
+  
+  <div class="sb-actions" style="margin-top: 32px;">
+    <button class="sb-btn" data-next>Open the rubric</button>
+    <button class="sb-skip" data-restart>Restart</button>
+  </div>
+</section>
+</template>
+<script src="../shared/host-pages.js"></script>
+<script src="../shared/agent-frame.js"></script>
+</body>
+</html>

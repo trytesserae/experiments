@@ -1,0 +1,1127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Lodestar — How Eliza Hartwell thinks</title>
+<link rel="stylesheet" href="../shared/base.css" />
+<style>
+  :root {
+    --bg: #f0eadb;
+    --paper: #f8f3e3;
+    --paper-2: #ede5cf;
+    --ink: #1f2e23;
+    --ink-2: #2a3d2f;
+    --muted: #6a7166;
+    --rule: rgba(31, 46, 35, 0.16);
+    --rule-soft: rgba(31, 46, 35, 0.08);
+    --accent: #b08236;
+    --accent-2: #8f6826;
+    --forest: #1f2e23;
+    --cream: #f0eadb;
+    --chip-bg: rgba(31,46,35,0.08);
+    --chip-hover: rgba(31,46,35,0.16);
+    --font-display: "Newsreader", Georgia, serif;
+    --font-serif: "Newsreader", Georgia, serif;
+    --font-sans: "Inter Tight", system-ui, sans-serif;
+  }
+  body { background: var(--bg); color: var(--ink); }
+  #app { min-height: 100vh; }
+
+  /* Top chrome */
+  .topbar {
+    display: grid; grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 18px 28px;
+    border-bottom: 1px solid var(--rule);
+    background: var(--bg);
+    position: sticky; top: 0; z-index: 50;
+  }
+  .brand { display: flex; gap: 12px; align-items: center; }
+  .brand-mark {
+    width: 26px; height: 26px;
+    background: var(--forest); color: var(--cream);
+    display: grid; place-items: center;
+    font-family: var(--font-serif); font-style: italic; font-size: 16px;
+    border-radius: 50%;
+  }
+  .brand-name { font-family: var(--font-display); font-size: 18px; }
+  .brand-name em { font-style: italic; color: var(--accent); }
+
+  .topbar nav {
+    display: flex; gap: 28px;
+    font-family: "Geist Mono", monospace;
+    font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted);
+    justify-self: center;
+  }
+  .topbar nav a {
+    color: var(--muted); text-decoration: none;
+    padding-bottom: 4px;
+    border-bottom: 1px solid transparent;
+    cursor: pointer;
+  }
+  .topbar nav a.active { color: var(--ink); border-bottom-color: var(--accent); }
+  .topbar nav a:hover { color: var(--ink); }
+  .topbar .right {
+    justify-self: end;
+    display: flex; align-items: center; gap: 12px;
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase;
+  }
+  .avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: var(--cream);
+    display: grid; place-items: center;
+    font-family: var(--font-display); font-style: italic; font-size: 13px;
+  }
+
+  /* ===== LANDING ===== */
+  .landing {
+    max-width: 1240px; margin: 0 auto;
+    padding: 64px 40px 96px;
+  }
+  .portrait-row {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 56px;
+    padding-bottom: 48px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 56px;
+  }
+  .pr-eyebrow {
+    font-family: "Geist Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 22px;
+    display: flex; gap: 16px; align-items: center;
+  }
+  .pr-eyebrow .dot {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+  }
+  .portrait-row h1 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(56px, 6vw, 96px);
+    line-height: 0.98;
+    letter-spacing: -0.025em;
+    margin: 0 0 24px;
+    text-wrap: balance;
+  }
+  .portrait-row h1 em { font-style: italic; color: var(--accent); }
+  .portrait-row .sub {
+    font-family: var(--font-serif); font-size: 20px; line-height: 1.5;
+    color: var(--ink-2); max-width: 620px;
+    margin: 0;
+    text-wrap: pretty;
+  }
+  .bio-card {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 22px;
+    border-radius: 4px;
+    align-self: start;
+  }
+  .bio-portrait {
+    width: 100%; aspect-ratio: 1; border-radius: 4px;
+    background:
+      radial-gradient(circle at 30% 30%, #c4b289 0%, #8e7a51 40%, #1f2e23 100%);
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .bio-portrait::after {
+    content: "EH";
+    position: absolute; inset: 0;
+    display: grid; place-items: center;
+    color: rgba(240,234,219,0.85);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 88px;
+    letter-spacing: -0.04em;
+  }
+  .bio-name {
+    font-family: var(--font-display); font-size: 22px;
+    font-weight: 400; margin: 0 0 4px;
+    letter-spacing: -0.01em;
+  }
+  .bio-role {
+    font-family: var(--font-serif); font-size: 14px;
+    color: var(--muted); margin: 0 0 14px; line-height: 1.45;
+    font-style: italic;
+  }
+  .bio-stats {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    padding-top: 14px;
+    border-top: 1px solid var(--rule-soft);
+    font-family: "Geist Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .bio-stats .v {
+    color: var(--ink);
+    font-family: var(--font-display); font-size: 22px;
+    letter-spacing: -0.01em;
+    margin-top: 2px;
+  }
+
+  /* Section label */
+  .sec-label {
+    display: flex; align-items: center; gap: 16px;
+    margin: 0 0 24px;
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .sec-label .num { color: var(--ink); }
+  .sec-label .line { flex: 1; height: 1px; background: var(--rule); }
+
+  /* Ask bar (landing) */
+  .ask-card {
+    background: var(--forest); color: var(--cream);
+    padding: 28px;
+    border-radius: 4px;
+    margin-bottom: 48px;
+    display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: center;
+  }
+  .ask-card h3 {
+    font-family: var(--font-display); font-size: 28px; font-weight: 400;
+    margin: 0 0 6px; letter-spacing: -0.015em;
+  }
+  .ask-card h3 em { font-style: italic; color: var(--accent); }
+  .ask-card p {
+    font-family: var(--font-serif); font-size: 14px; line-height: 1.5;
+    color: rgba(240,234,219,0.75); margin: 0;
+  }
+  .ask-card button {
+    background: var(--accent); color: var(--forest);
+    padding: 14px 22px;
+    border-radius: 2px;
+    font-family: "Inter Tight", sans-serif; font-weight: 500; font-size: 14px;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .ask-card button:hover { background: #c89545; }
+
+  /* Pattern card grid */
+  .pattern-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .pcard {
+    background: var(--paper);
+    padding: 28px 24px 22px;
+    cursor: pointer;
+    transition: background 0.2s;
+    position: relative;
+    min-height: 240px;
+    display: flex; flex-direction: column;
+  }
+  .pcard:hover { background: var(--paper-2); }
+  .pcard .pc-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .pcard .pc-num {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--accent-2);
+  }
+  .pcard .pc-count {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+  .pcard h3 {
+    font-family: var(--font-display); font-size: 22px; font-weight: 400;
+    margin: 0 0 10px; line-height: 1.15; letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .pcard .pc-sum {
+    font-family: var(--font-serif); font-size: 14px; line-height: 1.5;
+    color: var(--ink-2);
+    margin: 0 0 14px;
+    text-wrap: pretty;
+  }
+  .pcard .pc-foot {
+    margin-top: auto;
+    display: flex; gap: 10px; flex-wrap: wrap;
+  }
+  .pcard .pill {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    padding: 4px 8px; border-radius: 999px;
+    background: rgba(31,46,35,0.06);
+    color: var(--ink-2);
+    text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .pcard .arrow {
+    position: absolute; top: 22px; right: 22px;
+    opacity: 0; transition: opacity 0.2s, transform 0.2s;
+    color: var(--accent);
+  }
+  .pcard:hover .arrow { opacity: 1; transform: translate(2px, -2px); }
+
+  /* ===== QUERY ===== */
+  .query-page {
+    max-width: 880px; margin: 0 auto;
+    padding: 48px 32px 96px;
+  }
+  .query-eyebrow {
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 22px;
+    display: flex; gap: 16px; align-items: center;
+  }
+  .query-title {
+    font-family: var(--font-display); font-size: 44px; font-weight: 400;
+    line-height: 1.02; letter-spacing: -0.025em;
+    margin: 0 0 24px;
+    text-wrap: balance;
+  }
+  .query-title em { font-style: italic; color: var(--accent); }
+  .query-box {
+    display: flex; gap: 0;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .query-box input {
+    flex: 1;
+    padding: 22px 24px;
+    font-family: var(--font-serif); font-size: 19px;
+    color: var(--ink);
+    outline: none;
+    background: transparent;
+  }
+  .query-box input::placeholder {
+    color: rgba(31,46,35,0.4); font-style: italic;
+  }
+  .query-box button {
+    padding: 0 28px;
+    background: var(--forest); color: var(--cream);
+    font-family: "Inter Tight", sans-serif; font-weight: 500;
+    font-size: 14px;
+  }
+  .query-box button:hover { background: var(--ink-2); }
+
+  .suggestions {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 32px;
+  }
+  .suggestion {
+    padding: 8px 14px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    font-family: var(--font-serif); font-size: 13px;
+    color: var(--ink-2);
+    font-style: italic;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .suggestion:hover { background: var(--paper-2); border-color: var(--ink); }
+
+  /* Answer */
+  .answer {
+    margin-top: 32px;
+    padding-top: 32px;
+    border-top: 1px solid var(--rule);
+    animation: rise 0.35s cubic-bezier(.2,.7,.2,1);
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .answer-q {
+    font-family: var(--font-serif); font-size: 15px;
+    color: var(--muted); font-style: italic;
+    margin: 0 0 16px;
+  }
+  .answer-frame {
+    background: var(--paper);
+    border-left: 3px solid var(--accent);
+    padding: 28px 32px;
+    border-radius: 0 4px 4px 0;
+    margin-bottom: 28px;
+  }
+  .answer-frame h3 {
+    font-family: var(--font-display); font-size: 26px; font-weight: 400;
+    line-height: 1.2; margin: 0 0 14px; letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .answer-frame p {
+    font-family: var(--font-serif); font-size: 17px; line-height: 1.6;
+    margin: 0 0 14px;
+    text-wrap: pretty;
+  }
+  .answer-frame p:last-child { margin-bottom: 0; }
+  .answer-frame em { color: var(--accent-2); font-style: italic; }
+  .answer-frame .sig {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--rule-soft);
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .answer-frame .sig b { color: var(--ink); font-weight: 500; }
+
+  .grounding {
+    margin-top: 18px;
+  }
+  .grounding-h {
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 12px;
+  }
+  .ev-card {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 16px 18px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+  }
+  .ev-card .ev-meta {
+    display: flex; justify-content: space-between;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .ev-card .ev-meta .src { color: var(--ink); font-weight: 500; }
+  .ev-card blockquote {
+    font-family: var(--font-serif); font-size: 15px; line-height: 1.5;
+    margin: 0;
+    color: var(--ink); font-style: italic;
+    border-left: 2px solid var(--accent);
+    padding-left: 12px;
+  }
+
+  /* ===== PATTERN DETAIL ===== */
+  .detail-page {
+    max-width: 1100px; margin: 0 auto;
+    padding: 32px 40px 96px;
+  }
+  .detail-back {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 24px;
+    cursor: pointer;
+  }
+  .detail-back:hover { color: var(--ink); }
+  .detail-head {
+    display: grid; grid-template-columns: 1fr 280px; gap: 64px;
+    padding-bottom: 36px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 40px;
+  }
+  .detail-head .eyebrow {
+    color: var(--accent-2);
+    margin-bottom: 18px;
+  }
+  .detail-head h1 {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: clamp(40px, 4vw, 56px);
+    line-height: 1.02; letter-spacing: -0.025em;
+    margin: 0 0 20px;
+    text-wrap: balance;
+  }
+  .detail-head h1 em { font-style: italic; color: var(--accent); }
+  .detail-head .one-liner {
+    font-family: var(--font-serif); font-size: 19px; line-height: 1.55;
+    color: var(--ink-2); margin: 0; max-width: 600px;
+    text-wrap: pretty;
+  }
+  .detail-meta {
+    background: var(--paper); border: 1px solid var(--rule);
+    border-radius: 4px; padding: 18px;
+    align-self: start;
+  }
+  .detail-meta h4 {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); margin: 0 0 8px;
+  }
+  .detail-meta .row {
+    display: flex; justify-content: space-between;
+    padding: 8px 0; border-bottom: 1px solid var(--rule-soft);
+    font-family: var(--font-serif); font-size: 14px;
+  }
+  .detail-meta .row:last-child { border-bottom: 0; }
+  .detail-meta .k { color: var(--muted); }
+
+  .detail-body {
+    display: grid; grid-template-columns: 1fr 320px; gap: 48px;
+  }
+  .detail-section {
+    margin-bottom: 36px;
+  }
+  .detail-section h2 {
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--accent-2); margin: 0 0 14px;
+  }
+  .detail-section h3 {
+    font-family: var(--font-display); font-weight: 400; font-size: 28px;
+    margin: 0 0 14px; line-height: 1.15; letter-spacing: -0.01em;
+  }
+  .detail-section p {
+    font-family: var(--font-serif); font-size: 17px; line-height: 1.6;
+    margin: 0 0 14px;
+    text-wrap: pretty;
+  }
+  .detail-section ul {
+    list-style: none; padding: 0; margin: 0;
+  }
+  .detail-section li {
+    font-family: var(--font-serif); font-size: 17px;
+    line-height: 1.55;
+    padding: 12px 0 12px 24px;
+    border-bottom: 1px solid var(--rule-soft);
+    position: relative;
+  }
+  .detail-section li::before {
+    content: "·";
+    position: absolute; left: 0;
+    color: var(--accent);
+    font-size: 24px; line-height: 1;
+    top: 12px;
+  }
+
+  .related {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 18px;
+    border-radius: 4px;
+    align-self: start;
+  }
+  .related h4 {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); margin: 0 0 12px;
+  }
+  .related .rel {
+    display: block;
+    padding: 12px 0; border-bottom: 1px solid var(--rule-soft);
+    font-family: var(--font-display); font-size: 16px;
+    line-height: 1.25; color: var(--ink);
+    cursor: pointer;
+  }
+  .related .rel:last-child { border-bottom: 0; }
+  .related .rel:hover { color: var(--accent); }
+  .related .rel .num {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    color: var(--accent-2); margin-right: 8px;
+    letter-spacing: 0.1em;
+  }
+
+  @media (max-width: 900px) {
+    .pattern-grid { grid-template-columns: 1fr; }
+    .portrait-row { grid-template-columns: 1fr; gap: 32px; }
+    .detail-head, .detail-body { grid-template-columns: 1fr; gap: 24px; }
+    .topbar { grid-template-columns: 1fr auto; }
+    .topbar nav { display: none; }
+  }
+</style>
+<link rel="stylesheet" href="../shared/agent-frame.css" />
+</head>
+<body
+  data-agent-name="Lodestar"
+  data-agent-mark="L"
+  data-host-tab="Eliza&#39;s judgment library"
+  data-host-url="capacity.lodestar.app/eliza-hartwell"
+  data-accent="#b08236"
+  data-sb-bg="#F8F3E3">
+<div id="app"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+// =========== FIXTURE ===========
+const PERSON = {
+  name: "Eliza Hartwell",
+  role: "Founder & former CRO · Capacity (Series D, $400M ARR)",
+  initials: "EH",
+  domain: "enterprise sales & deal judgment",
+  capturedHours: 14,
+  sessions: 6,
+  patterns: 7,
+};
+
+const PATTERNS = [
+  {
+    id: "walk-away",
+    num: "01",
+    title: "When she walks away from a deal",
+    one: "Pre-revenue, the prospect always has a 'just one more thing.' Post-revenue, it's silence between calls. Both are walk-away signals.",
+    evidenceCount: 11,
+    triggerCount: 4,
+    tags: ["Deals", "Discipline"],
+    triggers: [
+      "Three+ stakeholders introduced without an org-chart conversation",
+      "Procurement involved before legal",
+      "A request to 'just see what your platform can do' as the second meeting",
+      "Silence > 14 days between active calls in a stage 3+ deal",
+    ],
+    pattern: "Eliza treats stalling not as a hesitation but as a verdict. She'll give a deal one explicit recovery move — usually a written 'is this still real?' from the economic buyer — and if that doesn't land in five business days, she releases the rep to focus elsewhere. The cost of a sales org carrying ghost deals is, in her words, higher than the cost of the lost deal itself.",
+    exceptions: "She'll override the rule for deals where the champion is themselves a future executive — i.e. the deal might fall through, but the relationship has 10-year compound value.",
+    evidence: [
+      {
+        who: "Eliza, capture session #3",
+        when: "Apr 8, 2026",
+        src: "Session transcript",
+        quote: "If procurement shows up before legal, the deal is dead. They just haven't told you yet. You're being processed, not bought from.",
+      },
+      {
+        who: "Eliza, Slack to GTM lead",
+        when: "Feb 14, 2026",
+        src: "#deals-board",
+        quote: "Pull Hadley off Avian. They've been 'circling back' for 23 days. If they want it they'll write us by Monday.",
+      },
+      {
+        who: "Eliza, email to board",
+        when: "Q3 2024",
+        src: "Board memo",
+        quote: "Our highest-leverage rep behavior this year was the deals we stopped working, not the ones we landed.",
+      },
+    ],
+    related: ["pricing-floor", "champion", "forecast"],
+  },
+  {
+    id: "pricing-floor",
+    num: "02",
+    title: "The pricing-floor rule",
+    one: "There is a number below which she will not sell, even at the cost of the logo. The number is set in calm weather, not in the room.",
+    evidenceCount: 7,
+    triggerCount: 3,
+    tags: ["Pricing", "Discipline"],
+    triggers: [
+      "Any deal where the rep brings the discount before the prospect asks",
+      "A close-of-quarter deal that requires 'one exception'",
+      "A reference customer asking for a multi-year renewal extension",
+    ],
+    pattern: "Eliza sets the floor with finance once per quarter and treats it as a non-negotiable until the next reset. The number is roughly 80% of list, with one caveat: she will go lower for design-partner deals if and only if the contract gives her something specific she can use elsewhere (a logo, a case study, a co-build commitment).",
+    exceptions: "Strategic land-and-expand deals where the LTV math is signed by finance, not eyeballed in a slack thread.",
+    evidence: [
+      {
+        who: "Eliza, capture session #2",
+        when: "Apr 1, 2026",
+        src: "Session transcript",
+        quote: "The discount you give in panic at quarter-end is the price your team uses as a baseline for the next two years. So you're not saving a deal. You're shifting your floor down.",
+      },
+      {
+        who: "Eliza, 1:1 with VP Sales",
+        when: "Jan 19, 2026",
+        src: "1:1 notes",
+        quote: "I'll sign the 40-percent discount on Veritone if I get a case study and a quote we own. I won't sign it for nothing.",
+      },
+    ],
+    related: ["walk-away", "champion"],
+  },
+  {
+    id: "first-hire",
+    num: "03",
+    title: "The first sales hire question",
+    one: "Don't hire a closer. Hire the person whose questions you wish your prospects asked themselves.",
+    evidenceCount: 9,
+    triggerCount: 3,
+    tags: ["Hiring", "Sales"],
+    triggers: [
+      "Founder has run sales personally for 6+ months",
+      "Pipeline has > 12 deals in flight, < $1M ARR",
+      "A board member starts using the phrase 'sales motion'",
+    ],
+    pattern: "Eliza's first sales hire is almost never the obvious senior closer. It's a sharp ex-product or ex-consulting person who asks better diagnostic questions than the founder does. She believes the early-stage bottleneck is qualification, not closing — and that you can teach a sharp qualifier how to close faster than you can teach a closer how to think.",
+    exceptions: "When the founder has already built a category-defining motion and just needs scale; then go senior.",
+    evidence: [
+      {
+        who: "Eliza, capture session #4",
+        when: "Apr 22, 2026",
+        src: "Session transcript",
+        quote: "The reason most early sales hires fail is that the founder hires the version of themselves they wish they were, instead of the version of themselves they actually needed.",
+      },
+      {
+        who: "Eliza, advisor meeting w/ Maya",
+        when: "Mar 6, 2026",
+        src: "Advisor call notes",
+        quote: "If your first AE is winning deals you weren't going to win, you hired well. If they're winning deals you would have won, you spent money on a copy of yourself.",
+      },
+    ],
+    related: ["walk-away", "champion"],
+  },
+  {
+    id: "champion",
+    num: "04",
+    title: "The champion test",
+    one: "A real champion will let you write the email they send their boss. A fake champion edits it heavily, then ghosts.",
+    evidenceCount: 6,
+    triggerCount: 4,
+    tags: ["Deals", "Diagnostics"],
+    triggers: [
+      "Champion has not introduced you to one other person on their side in 30 days",
+      "Champion forwards your materials with no commentary",
+      "Champion 'will get to it' for two weeks in a row",
+      "Internal procurement contact is named before champion's manager",
+    ],
+    pattern: "Eliza's diagnostic for whether a champion is real is concrete: offer to draft the internal email for them. A real champion either accepts gratefully or edits lightly. A polite signal that says 'thanks, I'll take it from here' usually means the deal is being processed politely toward death.",
+    exceptions: "Enterprise champions in regulated industries who have institutional friction around accepting AI-generated drafts.",
+    evidence: [
+      {
+        who: "Eliza, capture session #1",
+        when: "Mar 26, 2026",
+        src: "Session transcript",
+        quote: "The champion test isn't a script. It's whether they let you do their work for them. If they won't, they're not a champion. They're a friend.",
+      },
+    ],
+    related: ["walk-away", "first-hire"],
+  },
+  {
+    id: "forecast",
+    num: "05",
+    title: "Forecasting cadence",
+    one: "Weekly forecasts are theater. Monthly forecasts are signal. Quarterly forecasts are governance.",
+    evidenceCount: 5,
+    triggerCount: 2,
+    tags: ["Operating", "Discipline"],
+    triggers: [
+      "VP Sales asks for a weekly all-hands forecast call",
+      "Board asks for week-over-week deal velocity numbers",
+    ],
+    pattern: "Eliza separates three things people lump under 'forecasting': (1) weekly pipeline hygiene, which is a manager's job and shouldn't leave the team, (2) a monthly forecast call, which is the executive's signal layer, and (3) quarterly governance, which is what the board gets. Confusing the three turns the sales org into a quarterly-trauma machine.",
+    exceptions: "First six months post-product-market-fit, where weekly is appropriate while the motion is still being learned.",
+    evidence: [
+      {
+        who: "Eliza, capture session #5",
+        when: "May 1, 2026",
+        src: "Session transcript",
+        quote: "If you're forecasting weekly to the board, you don't have a forecasting problem. You have a board-management problem.",
+      },
+    ],
+    related: ["no-pattern", "comp"],
+  },
+  {
+    id: "no-pattern",
+    num: "06",
+    title: "How she says no",
+    one: "She never says 'no.' She says 'not this quarter,' and she names the cost.",
+    evidenceCount: 4,
+    triggerCount: 3,
+    tags: ["Communication", "Leadership"],
+    triggers: [
+      "Direct report brings a 'hey can we try' request without trade-off named",
+      "Board member proposes a tactical change in a strategy meeting",
+      "Customer asks for a custom-built feature outside the platform",
+    ],
+    pattern: "Eliza treats every 'no' as a budget statement. She names what saying yes would cost — usually in headcount-weeks or in the deferral of something already committed — and asks the requester to confirm they want to make that trade. About 60% of requests retract themselves once the cost is named.",
+    exceptions: "Safety, compliance, or values-based requests, where she'll say no without negotiation.",
+    evidence: [
+      {
+        who: "Eliza, capture session #6",
+        when: "May 14, 2026",
+        src: "Session transcript",
+        quote: "I haven't said the word no to a direct report in three years. I name the cost, I ask them to choose, and they almost always choose to keep their commitment.",
+      },
+    ],
+    related: ["forecast", "comp"],
+  },
+  {
+    id: "comp",
+    num: "07",
+    title: "Compensation philosophy",
+    one: "Pay top-of-market for the role they're growing into, not the role they were hired for. Renegotiate annually, not when they ask.",
+    evidenceCount: 6,
+    triggerCount: 2,
+    tags: ["Compensation", "Retention"],
+    triggers: [
+      "A high performer hits 18 months in role without a comp review",
+      "An anchor IC starts taking outside recruiter calls",
+    ],
+    pattern: "Eliza's comp philosophy is that the predictable cost of paying top-of-market is much lower than the unpredictable cost of replacing institutional knowledge. She instituted an annual proactive comp review at Capacity — no asking required — and credits it as the single highest-ROI HR program she's run.",
+    exceptions: "First six months at a company; the proactive review starts after one full annual cycle.",
+    evidence: [
+      {
+        who: "Eliza, Capacity all-hands",
+        when: "Q1 2025",
+        src: "Recorded talk",
+        quote: "The people who ask are the people who were already considering leaving. The point of the proactive review is to never let it get to the ask.",
+      },
+    ],
+    related: ["forecast", "no-pattern"],
+  },
+];
+
+// =========== APP ===========
+function App() {
+  const [view, setView] = useState({ name: "landing" });
+
+  // Sync with browser back
+  useEffect(() => {
+    const onPop = () => {
+      const h = window.location.hash.slice(1);
+      if (h.startsWith("pattern/")) setView({ name: "pattern", id: h.slice("pattern/".length) });
+      else if (h === "ask") setView({ name: "ask" });
+      else setView({ name: "landing" });
+    };
+    window.addEventListener("hashchange", onPop);
+    return () => window.removeEventListener("hashchange", onPop);
+  }, []);
+
+  const go = (v) => {
+    setView(v);
+    const h = v.name === "pattern" ? `pattern/${v.id}` : v.name === "ask" ? "ask" : "";
+    if (window.location.hash !== "#"+h) window.history.pushState({}, "", "#" + h);
+  };
+
+  return (
+    <>
+      <TopBar view={view} go={go} />
+      {view.name === "landing" && <Landing go={go} />}
+      {view.name === "ask" && <Ask go={go} />}
+      {view.name === "pattern" && <PatternDetail id={view.id} go={go} />}
+    </>
+  );
+}
+
+function TopBar({ view, go }) {
+  return (
+    <header className="topbar" data-comment-anchor="topbar">
+      <div className="brand">
+        <div className="brand-mark">L</div>
+        <div className="brand-name"><em>Lodestar</em></div>
+      </div>
+      <nav>
+        <a className={view.name === "landing" ? "active" : ""} onClick={() => go({name:"landing"})}>Library</a>
+        <a className={view.name === "ask" ? "active" : ""} onClick={() => go({name:"ask"})}>Ask Eliza</a>
+        <a>About this capture</a>
+        <a>Suggest a pattern</a>
+      </nav>
+      <div className="right">
+        <span>Capacity Inc.</span>
+        <div className="avatar">M</div>
+      </div>
+    </header>
+  );
+}
+
+// ====== LANDING ======
+function Landing({ go }) {
+  return (
+    <main className="landing" data-screen-label="01 Library">
+      <section className="portrait-row">
+        <div>
+          <div className="pr-eyebrow">
+            <span className="dot"></span>
+            <span>Judgment Library · Captured Apr 2026</span>
+            <span>·</span>
+            <span>For internal use at Capacity</span>
+          </div>
+          <h1>How <em>Eliza Hartwell</em> thinks about enterprise sales &amp; deal judgment.</h1>
+          <p className="sub">Six recorded sessions, fourteen hours of conversation, distilled into seven patterns you can ask, browse, and check against the original tape.</p>
+        </div>
+        <div className="bio-card">
+          <div className="bio-portrait"></div>
+          <h3 className="bio-name">{PERSON.name}</h3>
+          <p className="bio-role">{PERSON.role}</p>
+          <div className="bio-stats">
+            <div><div>Captured</div><div className="v">{PERSON.capturedHours}h</div></div>
+            <div><div>Sessions</div><div className="v">{PERSON.sessions}</div></div>
+            <div><div>Patterns</div><div className="v">{PERSON.patterns}</div></div>
+            <div><div>Last update</div><div className="v">May 18</div></div>
+          </div>
+        </div>
+      </section>
+
+      <div className="ask-card">
+        <div>
+          <h3>Have a question? <em>Ask Eliza</em>.</h3>
+          <p>Grounded answers, with the source quotes she said them in. Try: <i>"Should we hire a senior closer this quarter?"</i></p>
+        </div>
+        <button onClick={() => go({name:"ask"})}>Open the query interface →</button>
+      </div>
+
+      <div className="sec-label">
+        <span className="num">Seven patterns</span>
+        <span>The shape of how she decides</span>
+        <span className="line"></span>
+      </div>
+
+      <div className="pattern-grid">
+        {PATTERNS.map(p => (
+          <div className="pcard" key={p.id} onClick={() => go({name:"pattern", id:p.id})}>
+            <div className="pc-head">
+              <div className="pc-num">Pattern {p.num}</div>
+              <div className="pc-count">{p.evidenceCount} sources</div>
+            </div>
+            <h3>{p.title}</h3>
+            <p className="pc-sum">{p.one}</p>
+            <div className="pc-foot">
+              {p.tags.map(t => <span key={t} className="pill">{t}</span>)}
+            </div>
+            <div className="arrow">→</div>
+          </div>
+        ))}
+      </div>
+    </main>
+  );
+}
+
+// ====== ASK ======
+const SUGGESTIONS = [
+  "Should I hire a senior closer or a sharp qualifier first?",
+  "Veritone wants a 40% discount to close before Friday. What would Eliza do?",
+  "When is it time to walk away from a 6-month deal that won't die?",
+  "Should the board see weekly forecasts?",
+];
+
+const ANSWERS = {
+  "Should I hire a senior closer or a sharp qualifier first?": {
+    title: "Hire the sharp qualifier first.",
+    body: [
+      "Eliza's pattern is unusually consistent on this: at the stage where you have product-market fit but no repeatable motion, the bottleneck is almost always qualification, not closing. A sharp ex-product or ex-consulting person who asks better diagnostic questions will out-perform a senior closer because they'll teach the founder what the real motion is.",
+      "She would push back if your pipeline has > $1M ARR in motion and a learned, documented playbook. Then go senior. But you don't sound like you're there yet.",
+    ],
+    confidence: "High",
+    pattern: "first-hire",
+    grounding: [
+      {src:"Session #4 transcript", who:"Eliza Hartwell", when:"Apr 22, 2026",
+        quote:"The reason most early sales hires fail is that the founder hires the version of themselves they wish they were, instead of the version of themselves they actually needed."},
+      {src:"Advisor call w/ Maya", who:"Eliza Hartwell", when:"Mar 6, 2026",
+        quote:"If your first AE is winning deals you weren't going to win, you hired well. If they're winning deals you would have won, you spent money on a copy of yourself."},
+    ],
+  },
+};
+
+function Ask({ go }) {
+  const [q, setQ] = useState("");
+  const [submitted, setSubmitted] = useState(null);
+  const inputRef = useRef(null);
+
+  useEffect(() => { inputRef.current?.focus(); }, []);
+
+  const ask = (text) => {
+    setQ(text);
+    setSubmitted(text);
+  };
+
+  const a = submitted && (ANSWERS[submitted] || ANSWERS["Should I hire a senior closer or a sharp qualifier first?"]);
+
+  return (
+    <main className="query-page" data-screen-label="02 Ask Eliza">
+      <div className="query-eyebrow">
+        <span>Query interface</span><span>·</span><span>Grounded in 14 hrs of capture</span>
+      </div>
+      <h1 className="query-title">Ask <em>Eliza</em>.</h1>
+      <p style={{
+        fontFamily: "var(--font-serif)", fontSize: 17, lineHeight: 1.55,
+        color: "var(--ink-2)", maxWidth: 600, margin: "0 0 28px",
+        textWrap: "pretty"
+      }}>
+        Type a question the way you'd ask her in a 1:1. Answers are grounded only in what she said — every claim quotes the source it came from.
+      </p>
+
+      <form className="query-box" onSubmit={(e) => { e.preventDefault(); if (q.trim()) ask(q); }}>
+        <input
+          ref={inputRef}
+          type="text"
+          value={q}
+          onChange={e => setQ(e.target.value)}
+          placeholder="Should I hire a senior closer or a sharp qualifier first?"
+        />
+        <button type="submit">Ask</button>
+      </form>
+
+      <div className="suggestions">
+        {SUGGESTIONS.map(s => (
+          <div key={s} className="suggestion" onClick={() => ask(s)}>{s}</div>
+        ))}
+      </div>
+
+      {a && (
+        <section className="answer">
+          <p className="answer-q">You asked: <i>"{submitted}"</i></p>
+          <div className="answer-frame">
+            <h3>{a.title}</h3>
+            {a.body.map((p, i) => <p key={i}>{p}</p>)}
+            <div className="sig">
+              <b>Confidence: {a.confidence}</b> · Drawn from pattern <a style={{color:"var(--accent)", textDecoration:"underline", cursor:"pointer"}} onClick={() => go({name:"pattern", id:a.pattern})}>"{PATTERNS.find(p => p.id === a.pattern).title}"</a> · {a.grounding.length} sources
+            </div>
+          </div>
+
+          <div className="grounding">
+            <div className="grounding-h">Grounded in</div>
+            {a.grounding.map((g, i) => (
+              <div className="ev-card" key={i}>
+                <div className="ev-meta">
+                  <span className="src">{g.src}</span>
+                  <span>{g.who} · {g.when}</span>
+                </div>
+                <blockquote>"{g.quote}"</blockquote>
+              </div>
+            ))}
+          </div>
+
+          <div style={{
+            marginTop: 36, paddingTop: 24, borderTop: "1px solid var(--rule)",
+            display:"flex", gap: 12, alignItems:"center",
+            fontFamily: "Geist Mono, monospace", fontSize: 11,
+            letterSpacing: "0.12em", textTransform: "uppercase",
+            color: "var(--muted)"
+          }}>
+            <span>Was this useful?</span>
+            <button style={{padding:"6px 12px", border:"1px solid var(--rule)", borderRadius:999}}>Yes, exact</button>
+            <button style={{padding:"6px 12px", border:"1px solid var(--rule)", borderRadius:999}}>Directionally</button>
+            <button style={{padding:"6px 12px", border:"1px solid var(--rule)", borderRadius:999}}>Off</button>
+          </div>
+        </section>
+      )}
+    </main>
+  );
+}
+
+// ====== PATTERN DETAIL ======
+function PatternDetail({ id, go }) {
+  const p = PATTERNS.find(x => x.id === id) || PATTERNS[0];
+  return (
+    <main className="detail-page" data-screen-label={`03 Pattern · ${p.title}`}>
+      <a className="detail-back" onClick={() => go({name:"landing"})}>← Library</a>
+      <div className="detail-head">
+        <div>
+          <div className="eyebrow" style={{
+            fontFamily:"Geist Mono, monospace", fontSize: 11,
+            letterSpacing:"0.14em", textTransform:"uppercase",
+            color:"var(--accent-2)", marginBottom: 18
+          }}>Pattern {p.num} · {p.tags.join(" · ")}</div>
+          <h1>{p.title.replace(/^/, '')}<em>.</em></h1>
+          <p className="one-liner">{p.one}</p>
+        </div>
+        <aside className="detail-meta">
+          <h4>At a glance</h4>
+          <div className="row"><span className="k">Triggers</span><span>{p.triggerCount}</span></div>
+          <div className="row"><span className="k">Evidence sources</span><span>{p.evidenceCount}</span></div>
+          <div className="row"><span className="k">Last reinforced</span><span>{p.evidence[0].when}</span></div>
+          <div className="row"><span className="k">Confidence</span><span>High</span></div>
+        </aside>
+      </div>
+
+      <div className="detail-body">
+        <div>
+          <section className="detail-section">
+            <h2>The pattern</h2>
+            <p>{p.pattern}</p>
+          </section>
+
+          <section className="detail-section">
+            <h2>Triggers — when this fires</h2>
+            <ul>
+              {p.triggers.map((t, i) => <li key={i}>{t}</li>)}
+            </ul>
+          </section>
+
+          <section className="detail-section">
+            <h2>Exceptions</h2>
+            <p>{p.exceptions}</p>
+          </section>
+
+          <section className="detail-section">
+            <h2>In her words</h2>
+            {p.evidence.map((e, i) => (
+              <div className="ev-card" key={i} style={{marginBottom: 12}}>
+                <div className="ev-meta">
+                  <span className="src">{e.src}</span>
+                  <span>{e.who} · {e.when}</span>
+                </div>
+                <blockquote>"{e.quote}"</blockquote>
+              </div>
+            ))}
+          </section>
+        </div>
+        <aside className="related">
+          <h4>Related patterns</h4>
+          {p.related.map(rid => {
+            const r = PATTERNS.find(x => x.id === rid);
+            if (!r) return null;
+            return (
+              <div className="rel" key={rid} onClick={() => go({name:"pattern", id:rid})}>
+                <span className="num">{r.num}</span>{r.title}
+              </div>
+            );
+          })}
+
+          <h4 style={{marginTop:24}}>Last queried</h4>
+          <div style={{
+            fontFamily: "var(--font-serif)", fontSize: 14, lineHeight: 1.6,
+            color: "var(--ink-2)"
+          }}>
+            <p style={{margin:"0 0 8px 0", fontStyle:"italic"}}>"When is it time to walk away from a 6-month deal that won't die?"</p>
+            <div style={{fontFamily:"Geist Mono, monospace", fontSize: 10, color:"var(--muted)", letterSpacing:"0.1em", textTransform:"uppercase"}}>Asked by Maya · 2 days ago</div>
+          </div>
+        </aside>
+      </div>
+    </main>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("app")).render(<App />);
+</script>
+<template id="agent-onboarding">
+<section data-step="welcome">
+  <div class="sb-eyebrow">Lodestar · New install</div>
+  <h1 class="sb-h1">Ask <em>Eliza</em> the things you can't ask anyone else.</h1>
+  <p class="sb-lede">A senior operator&#39;s judgment, captured into a queryable library. Every answer cites her actual words.</p>
+  <div class="sb-rows">
+    <div class="sb-row"><span class="k">01</span><div><div class="t">Capture sessions</div><div class="d">Six recorded interviews with the senior you want to learn from.</div></div></div>
+    <div class="sb-row"><span class="k">02</span><div><div class="t">Pattern extraction</div><div class="d">Seven recurring patterns in how she decides.</div></div></div>
+    <div class="sb-row"><span class="k">03</span><div><div class="t">Ask anything</div><div class="d">Type a question. Get a grounded answer with sources.</div></div></div>
+  </div>
+  <div class="sb-actions" style="">
+    <button class="sb-btn" data-next>Start a query</button>
+    <button class="sb-skip" data-next>Skip onboarding</button>
+  </div>
+</section>
+<section data-step="perms">
+  <div class="sb-eyebrow">Permissions</div>
+  <h2 class="sb-h2">Two <em>permissions</em> and we're off.</h2>
+  <p class="sb-lede">Granular by surface. Revoke any time.</p>
+  <div class="sb-perm">
+    <div class="sb-perm-ic">⊙</div>
+    <div class="sb-perm-body"><div class="sb-perm-t">Recorded sessions</div><div class="sb-perm-d">11 hours of transcripts from Eliza&#39;s capture interviews.</div></div>
+    <button class="sb-perm-allow" data-perm-allow>Allow</button>
+  </div>
+  <div class="sb-perm">
+    <div class="sb-perm-ic">⊙</div>
+    <div class="sb-perm-body"><div class="sb-perm-t">Page context</div><div class="sb-perm-d">Read the page you&#39;re on to suggest queries.</div></div>
+    <button class="sb-perm-allow" data-perm-allow>Allow</button>
+  </div>
+  <div class="sb-actions" style="margin-top: 28px;">
+    <button class="sb-btn" data-next>Continue</button>
+    <button class="sb-skip" data-back>Back</button>
+  </div>
+</section>
+<section data-step="live">
+  <div class="sb-eyebrow">✓ Set up</div>
+  <h1 class="sb-h2">Ask anything. <em>Eliza</em> answers in her own words.</h1>
+  <p class="sb-lede">Browse seven patterns, or ask a question — Lodestar grounds every answer in her capture sessions.</p>
+  
+  <div class="sb-actions" style="margin-top: 32px;">
+    <button class="sb-btn" data-next>Open the library</button>
+    <button class="sb-skip" data-restart>Restart</button>
+  </div>
+</section>
+</template>
+<script src="../shared/host-pages.js"></script>
+<script src="../shared/agent-frame.js"></script>
+</body>
+</html>

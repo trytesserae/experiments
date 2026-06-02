@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Judgment Lab — 9 experiments</title>
+<link rel="stylesheet" href="shared/base.css" />
+<style>
+  :root {
+    --bg: #f4f1ea;
+    --paper: #faf8f3;
+    --ink: #14130f;
+    --muted: #6b6657;
+    --rule: rgba(20, 19, 15, 0.16);
+    --rule-soft: rgba(20, 19, 15, 0.07);
+    --accent: #b8412c;
+  }
+  body { background: var(--bg); color: var(--ink); }
+
+  .lab {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 64px 32px 96px;
+  }
+
+  /* === Masthead === */
+  .masthead {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 40px;
+  }
+  .wordmark { display: flex; align-items: baseline; gap: 10px; }
+  .wordmark .mark {
+    width: 22px; height: 22px;
+    background: var(--ink); color: var(--bg);
+    display: grid; place-items: center;
+    font-family: "Newsreader", serif;
+    font-style: italic;
+    font-size: 14px;
+    border-radius: 3px;
+    transform: translateY(2px);
+  }
+  .wordmark h1 {
+    font-family: "Newsreader", serif;
+    font-weight: 400;
+    font-size: 20px;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  .wordmark h1 em { font-style: italic; }
+  .masthead .meta {
+    font-family: "Geist Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* === Intro === */
+  .intro {
+    margin-bottom: 56px;
+  }
+  .intro p {
+    font-family: "Newsreader", serif;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--ink);
+    margin: 0 0 14px;
+    text-wrap: pretty;
+  }
+  .intro p:last-child {
+    color: var(--muted);
+    margin-bottom: 0;
+  }
+  .intro p em { font-style: italic; }
+  .intro p a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  /* === Section heading === */
+  .sec-h {
+    display: flex; align-items: baseline; gap: 14px;
+    margin: 0 0 18px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--rule);
+    font-family: "Geist Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .sec-h .num { color: var(--ink); }
+  .sec-h .spacer { flex: 1; }
+
+  /* === Experiment list === */
+  .list {
+    display: flex;
+    flex-direction: column;
+  }
+  .item {
+    display: grid;
+    grid-template-columns: 32px 1fr 24px;
+    gap: 20px;
+    align-items: baseline;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--rule-soft);
+    text-decoration: none;
+    color: inherit;
+    transition: background 0.15s;
+    margin: 0 -12px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .item:hover { background: var(--paper); }
+  .item:last-child { border-bottom: 0; }
+
+  .item .n {
+    font-family: "Geist Mono", monospace;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+  .item .body h3 {
+    font-family: "Newsreader", serif;
+    font-weight: 400;
+    font-size: 20px;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    margin: 0 0 4px;
+    color: var(--ink);
+  }
+  .item .body h3 em { font-style: italic; color: var(--accent); }
+  .item .body p {
+    font-family: "Newsreader", serif;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--muted);
+    margin: 0;
+    text-wrap: pretty;
+  }
+  .item .arrow {
+    font-family: "Geist Mono", monospace;
+    font-size: 14px;
+    color: var(--muted);
+    transition: transform 0.2s, color 0.2s;
+    justify-self: end;
+  }
+  .item:hover .arrow { color: var(--accent); transform: translateX(2px); }
+
+  /* === Extension item is the same shape but emphasized === */
+  .item.feature {
+    border-bottom: 1px solid var(--rule);
+    padding-top: 22px; padding-bottom: 22px;
+    margin-bottom: 24px;
+  }
+  .item.feature h3 { font-size: 22px; }
+  .item.feature h3 em { color: var(--accent); }
+  .item.feature .n { color: var(--accent); }
+
+  /* === Footer === */
+  .lab-foot {
+    margin-top: 48px;
+    padding-top: 18px;
+    border-top: 1px solid var(--rule);
+    display: flex; justify-content: space-between;
+    font-family: "Geist Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  @media (max-width: 600px) {
+    .lab { padding: 40px 20px 80px; }
+    .item { grid-template-columns: 28px 1fr 20px; gap: 14px; }
+    .item .body h3 { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<main class="lab" data-screen-label="00 Lab Index">
+
+  <header class="masthead">
+    <div class="wordmark">
+      <div class="mark">J</div>
+      <h1>Judgment <em>Lab</em></h1>
+    </div>
+    <div class="meta">
+      <span>v0.1 · May 2026</span>
+    </div>
+  </header>
+
+  <section class="intro">
+    <p>Nine experiments in capturing the thing that doesn't get <em>written down</em> — the reasoning behind a decision, the pattern behind a choice, the context behind a "no."</p>
+    <p>Each is a standalone browser agent that lives inside the tools your team already uses. Click any entry to see it in context.</p>
+  </section>
+
+  <div class="sec-h">
+    <span class="num">01 — 09</span><span>The experiments</span>
+    <span class="spacer"></span>
+  </div>
+
+  <div class="list">
+
+    <a class="item" href="prototypes/01-plumbline.html">
+      <span class="n">01</span>
+      <div class="body">
+        <h3><em>Plumbline</em> — Strategic Alignment Audit</h3>
+        <p>A weekly diagnostic for the CEO: where stated priorities are aligning with where attention actually goes, and where they're drifting.</p>
+      </div>
+      <span class="arrow">→</span>
+    </a>
+
+    <a class="item" href="prototypes/02-lodestar.html">
+      <span class="n">02</span>
+      <div class="body">
+        <h3><em>Lodestar</em> — Executive Judgment Audit</h3>
+        <p>A senior operator's judgment, captured into a queryable library. Ask Eliza in plain English; every answer cites her actual words.</p>
+      </div>
+      <span class="arrow">→</span>
+    </a>
+
+    <a class="item" href="prototypes/03-reckon.html">
+      <span class="n">03</span>
+      <div class="body">
+        <h3><em>Reckon</em> — Decision Replay</h3>
+        <p>Paste any decision; Reckon matches it against your last eleven, surfaces where you're drifting, suggests a sharper version in your own logic.</p>
+      </div>
+      <span class="arrow">→</span>
+    </a>
+
+    <a class="item" href="prototypes/04-tesserae.html">
+      <span class="n">04</span>
+      <div class="body">
+        <h3><em>Tesserae</em> — Deck Context Inheritance</h3>
+        <p>Captures the choices you make in your slide editor — chart colors, title patterns, lede structure — and applies them to the next deck automatically.</p>
+      </div>
+      <span class="arrow">→</span>
+    </a>
+
+    <a class="item" href="prototypes/05-threshold.html">
+      <span class="n">05</span>
+      <div class="body">
+        <h3><em>Threshold</em> — Departure Capture</h3>
+        <p>Captures a departing senior's judgment over their notice period, delivered to their successor as a queryable Day-1 hub.</p>
+      </div>
+      <span class="arrow">→</span>
+    </a>
+
+    <a class="item" href="prototypes/06-fieldnotes.html">
+      <span class="n">06</span>
+      <div class="body">
+        <h3><em>Fieldnotes</em> — Friday Digest</h3>
+        <p>A weekly editorial: commitments you made, contradictions you took, decisions you're avoiding, themes you may not have noticed.</p>
+      </div>
+      <span class="arrow">→</span>
+    </a>
+
+    <a class="item" href="prototypes/07-settle.html">
+      <span class="n">07</span>
+      <div class="body">
+        <h3><em>Settle</em> — Meeting Decision Capture</h3>
+        <p>Captures decisions made (not notes taken), with reasoning, decider, and dissent. Flags when a new decision contradicts an older one.</p>
+      </div>
+      <span class="arrow">→</span>
+    </a>
+
+    <a class="item" href="prototypes/08-rubric.html">
+      <span class="n">08</span>
+      <div class="body">
+        <h3><em>Rubric</em> — Judgment Capture Workshop</h3>
+        <p>A half-day facilitated session that turns your team's tacit judgment (hiring, pricing, vendors) into a queryable operating doc.</p>
+      </div>
+      <span class="arrow">→</span>
+    </a>
+
+    <a class="item" href="prototypes/09-bellwether.html">
+      <span class="n">09</span>
+      <div class="body">
+        <h3><em>Bellwether</em> — Field-Up Context Loop</h3>
+        <p>Bidirectional: HQ pushes priorities down, field pushes observations up. Every Monday: one page on what the field saw — supporting, contradicting, emerging.</p>
+      </div>
+      <span class="arrow">→</span>
+    </a>
+
+  </div>
+
+  <footer class="lab-foot">
+    <span>Nine standalone browser agents</span>
+    <span>Mocked data · no live integrations</span>
+    <span>For external review</span>
+  </footer>
+
+</main>
+<template id="__bundler_thumbnail" data-bg-color="#f4f1ea">
+  <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+    <rect width="1200" height="800" fill="#f4f1ea"/>
+    <rect x="430" y="300" width="44" height="44" rx="6" fill="#14130f"/>
+    <text x="452" y="333" font-family="Georgia, serif" font-style="italic" font-size="30" fill="#f4f1ea" text-anchor="middle">J</text>
+    <text x="500" y="338" font-family="Georgia, serif" font-size="40" fill="#14130f">Judgment <tspan font-style="italic">Lab</tspan></text>
+    <text x="600" y="430" font-family="Georgia, serif" font-style="italic" font-size="22" fill="#b8412c" text-anchor="middle">nine experiments in capturing judgment</text>
+  </svg>
+</template>
+</body>
+</html>

@@ -1,0 +1,1479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Plumbline — Strategic Alignment Audit</title>
+<link rel="stylesheet" href="../shared/base.css" />
+<style>
+  :root {
+    --bg: #f4ede0;
+    --paper: #faf6ec;
+    --ink: #10243a;
+    --ink-2: #1c3552;
+    --muted: #6a7480;
+    --rule: rgba(16, 36, 58, 0.16);
+    --rule-soft: rgba(16, 36, 58, 0.08);
+    --accent: #c45a3f;
+    --accent-2: #d4a657;
+    --navy: #10243a;
+    --ivory: #f4ede0;
+    --chip-bg: rgba(16,36,58,0.08);
+    --chip-hover: rgba(16,36,58,0.16);
+    --font-display: "Newsreader", "Source Serif 4", Georgia, serif;
+    --font-serif: "Newsreader", Georgia, serif;
+    --font-sans: "Inter Tight", system-ui, sans-serif;
+  }
+  body { background: var(--bg); color: var(--ink); }
+  #app { min-height: 100vh; }
+
+  /* === Shared chrome === */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 28px;
+    border-bottom: 1px solid var(--rule);
+    background: var(--bg);
+    position: sticky; top: 0; z-index: 50;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .brand-mark {
+    width: 22px; height: 22px;
+    background: var(--navy); color: var(--ivory);
+    display: grid; place-items: center;
+    font-family: var(--font-serif); font-style: italic;
+    font-size: 14px;
+    border-radius: 3px;
+  }
+  .brand-name {
+    font-family: var(--font-display); font-size: 18px;
+    letter-spacing: -0.01em;
+  }
+  .brand-name em { font-style: italic; }
+  .nav-steps {
+    display: flex; gap: 0;
+    font-family: "Geist Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .step {
+    padding: 6px 14px;
+    color: var(--muted);
+    border-right: 1px solid var(--rule);
+    cursor: pointer;
+    transition: color 0.15s, background 0.15s;
+  }
+  .step:last-child { border-right: 0; }
+  .step.active { color: var(--ink); background: rgba(16,36,58,0.06); }
+  .step.done { color: var(--ink-2); }
+  .step .n { color: var(--muted); margin-right: 8px; }
+
+  /* === Page wrap === */
+  .page {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 56px 40px 96px;
+  }
+  .page-header {
+    display: grid; grid-template-columns: 1.4fr 1fr; gap: 64px;
+    padding-bottom: 36px; border-bottom: 1px solid var(--rule); margin-bottom: 48px;
+  }
+  .page-header h1 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 56px;
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+    margin: 0 0 14px;
+    text-wrap: balance;
+  }
+  .page-header h1 em { font-style: italic; color: var(--accent); }
+  .page-header .lede {
+    font-family: var(--font-serif); font-size: 17px; line-height: 1.55;
+    color: var(--muted); margin: 0;
+    align-self: end; text-wrap: pretty;
+  }
+  .eyebrow-row {
+    display: flex; gap: 10px; align-items: center;
+    margin-bottom: 18px;
+    color: var(--muted);
+  }
+  .eyebrow-row .eyebrow { color: var(--ink); }
+
+  /* === Step 1: Priorities === */
+  .priorities-list {
+    display: flex; flex-direction: column;
+    border-top: 1px solid var(--rule);
+  }
+  .priority-row {
+    display: grid;
+    grid-template-columns: 32px 1fr 280px 100px 32px;
+    gap: 20px; align-items: center;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .priority-row .idx {
+    font-family: "Geist Mono", monospace;
+    color: var(--muted); font-size: 12px;
+  }
+  .priority-row input[type=text] {
+    font-family: var(--font-serif); font-size: 22px;
+    color: var(--ink); width: 100%;
+    border-bottom: 1px solid transparent;
+    padding: 4px 0;
+    outline: none;
+  }
+  .priority-row input[type=text]:focus { border-bottom-color: var(--accent); }
+  .priority-row input[type=text]::placeholder { color: rgba(16,36,58,0.3); font-style: italic; }
+
+  .weight-bar {
+    position: relative; height: 28px;
+    background: rgba(16,36,58,0.06);
+    border-radius: 2px;
+    overflow: hidden;
+    cursor: ew-resize;
+    user-select: none;
+  }
+  .weight-bar .fill {
+    position: absolute; inset: 0 auto 0 0;
+    background: var(--ink);
+    transition: width 0.1s;
+  }
+  .weight-bar .gridline {
+    position: absolute; top: 0; bottom: 0;
+    width: 1px; background: rgba(244,237,224,0.3);
+  }
+  .weight-num {
+    font-family: "Geist Mono", monospace;
+    font-size: 16px;
+    text-align: right;
+    color: var(--ink);
+  }
+  .weight-num.over { color: var(--accent); }
+  .delete-btn {
+    color: var(--muted);
+    font-size: 18px;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .priority-row:hover .delete-btn { opacity: 0.6; }
+  .delete-btn:hover { opacity: 1 !important; color: var(--accent); }
+
+  .priorities-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-top: 24px;
+  }
+  .add-priority {
+    padding: 10px 16px;
+    font-family: "Geist Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--ink);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    background: var(--paper);
+  }
+  .add-priority:hover { background: rgba(16,36,58,0.08); }
+  .total-pill {
+    display: inline-flex; align-items: baseline; gap: 8px;
+    font-family: "Geist Mono", monospace;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+  .total-pill .num {
+    font-family: var(--font-display);
+    font-size: 32px;
+    color: var(--ink);
+  }
+  .total-pill.over .num { color: var(--accent); }
+  .total-pill.ok .num { color: #2f6b3f; }
+
+  .cta-row {
+    display: flex; justify-content: flex-end; margin-top: 40px;
+  }
+  .cta {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 14px 22px 14px 24px;
+    background: var(--navy); color: var(--ivory);
+    font-family: "Inter Tight", sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 2px;
+    letter-spacing: 0;
+  }
+  .cta:hover { background: #1c3552; }
+  .cta:disabled { opacity: 0.4; cursor: not-allowed; }
+  .cta.ghost { background: transparent; color: var(--ink); border: 1px solid var(--rule); }
+  .cta.ghost:hover { background: rgba(16,36,58,0.06); }
+  .cta .arrow { transition: transform 0.2s; }
+  .cta:hover .arrow { transform: translateX(3px); }
+
+  /* === Step 2: Data === */
+  .sources-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+    margin-bottom: 28px;
+  }
+  .source {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 22px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .source:hover { border-color: var(--ink); }
+  .source.connected {
+    background: rgba(16,36,58,0.04);
+    border-color: var(--ink-2);
+  }
+  .source .ic {
+    width: 36px; height: 36px;
+    background: var(--ink); color: var(--ivory);
+    display: grid; place-items: center;
+    font-family: var(--font-serif); font-style: italic;
+    margin-bottom: 14px;
+    border-radius: 2px;
+  }
+  .source.connected .ic { background: var(--accent); }
+  .source h4 {
+    font-family: var(--font-display); font-size: 20px;
+    font-weight: 400; margin: 0 0 4px;
+  }
+  .source p {
+    font-family: var(--font-serif); font-size: 13px; line-height: 1.45;
+    color: var(--muted); margin: 0;
+  }
+  .source-status {
+    position: absolute; top: 18px; right: 18px;
+    font-family: "Geist Mono", monospace;
+    font-size: 10px; letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 2px;
+  }
+  .source-status.idle { color: var(--muted); }
+  .source-status.connected { color: #fff; background: var(--accent); }
+
+  .upload-zone {
+    border: 1px dashed var(--rule);
+    background: var(--paper);
+    padding: 36px;
+    border-radius: 2px;
+    text-align: center;
+    margin-top: 12px;
+  }
+  .upload-zone .big {
+    font-family: var(--font-display);
+    font-size: 24px; margin-bottom: 6px;
+  }
+  .upload-zone .sml {
+    font-family: var(--font-serif); color: var(--muted); font-size: 14px;
+  }
+  .uploaded-list {
+    display: flex; flex-direction: column; gap: 6px;
+    margin-top: 14px;
+    font-family: "Geist Mono", monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .uploaded-list .item {
+    display: flex; gap: 10px; padding: 6px 10px;
+    background: rgba(16,36,58,0.04);
+    border-radius: 2px;
+  }
+  .uploaded-list .item .name { color: var(--ink); }
+  .uploaded-list .item .size { margin-left: auto; }
+
+  /* === Step 3: Processing === */
+  .process-stage {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px;
+    padding-top: 24px;
+  }
+  .process-stat {
+    font-family: var(--font-display);
+    font-size: clamp(56px, 8vw, 120px);
+    line-height: 0.95;
+    margin: 0 0 18px;
+    letter-spacing: -0.03em;
+  }
+  .process-stat em { font-style: italic; color: var(--accent); }
+  .process-narration {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: 24px;
+    font-family: "Geist Mono", monospace;
+    font-size: 13px;
+    line-height: 1.8;
+    height: 320px;
+    overflow: hidden;
+    position: relative;
+  }
+  .process-narration .line {
+    display: block;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .process-narration .line.active { color: var(--ink); }
+  .process-narration .line .ts { color: var(--accent); margin-right: 10px; }
+  .process-narration::after {
+    content: "";
+    position: absolute; inset: auto 0 0 0; height: 80px;
+    background: linear-gradient(to bottom, transparent, var(--paper));
+    pointer-events: none;
+  }
+  .process-bar {
+    height: 4px; background: rgba(16,36,58,0.1);
+    margin-top: 20px; overflow: hidden;
+  }
+  .process-bar .fill { height: 100%; background: var(--accent); transition: width 0.4s; }
+
+  /* === Step 4: Deck === */
+  .deck-shell {
+    background: var(--navy);
+    color: var(--ivory);
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+  }
+  .deck-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 28px;
+    border-bottom: 1px solid rgba(244,237,224,0.15);
+  }
+  .deck-topbar .brand-mark { background: var(--ivory); color: var(--navy); }
+  .deck-topbar .brand-name { color: var(--ivory); }
+  .deck-topbar .step { color: rgba(244,237,224,0.6); border-color: rgba(244,237,224,0.15); }
+  .deck-topbar .step.active { background: rgba(244,237,224,0.1); color: var(--ivory); }
+
+  .deck-counter {
+    font-family: "Geist Mono", monospace; font-size: 11px; letter-spacing: 0.1em;
+    color: rgba(244,237,224,0.65);
+  }
+  .deck-counter .cur { color: var(--ivory); }
+
+  .deck-frame {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 100px 1fr 100px;
+    align-items: stretch;
+    min-height: 0;
+  }
+  .deck-arrow {
+    display: grid; place-items: center;
+    color: rgba(244,237,224,0.5);
+    font-size: 32px;
+    cursor: pointer;
+    transition: color 0.15s, background 0.15s;
+  }
+  .deck-arrow:hover { color: var(--ivory); background: rgba(244,237,224,0.04); }
+  .deck-arrow:disabled { opacity: 0.2; cursor: not-allowed; }
+
+  .slide {
+    padding: 56px 80px;
+    display: flex; flex-direction: column; justify-content: center;
+    max-width: 1280px; margin: 0 auto;
+    width: 100%;
+  }
+  .slide-eyebrow {
+    font-family: "Geist Mono", monospace; font-size: 11px; letter-spacing: 0.14em;
+    color: rgba(244,237,224,0.55);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .slide h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(40px, 4.5vw, 64px);
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+    margin: 0 0 32px;
+    text-wrap: balance;
+  }
+  .slide h2 em { font-style: italic; color: var(--accent-2); }
+  .slide h3 {
+    font-family: var(--font-display);
+    font-weight: 400; font-size: 32px;
+    line-height: 1.1; letter-spacing: -0.02em;
+    margin: 0 0 24px;
+  }
+  .slide-lede {
+    font-family: var(--font-serif); font-size: 19px; line-height: 1.55;
+    color: rgba(244,237,224,0.85); max-width: 720px;
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  /* Slide-specific: priorities vs allocation bars */
+  .bars-row {
+    display: grid;
+    grid-template-columns: 200px 1fr 1fr 70px;
+    align-items: center;
+    gap: 22px;
+    padding: 18px 0;
+    border-bottom: 1px solid rgba(244,237,224,0.12);
+  }
+  .bars-row:last-child { border-bottom: 0; }
+  .bars-row .label {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.1;
+  }
+  .bars-row .label .sub {
+    display: block;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    color: rgba(244,237,224,0.5); margin-top: 4px;
+    text-transform: uppercase; letter-spacing: 0.1em;
+  }
+  .stack-bar {
+    height: 18px;
+    background: rgba(244,237,224,0.08);
+    position: relative; border-radius: 1px;
+    overflow: hidden;
+  }
+  .stack-bar .fill {
+    position: absolute; inset: 0 auto 0 0;
+    background: var(--ivory);
+  }
+  .stack-bar.actual .fill { background: var(--accent); }
+  .gap-pill {
+    font-family: "Geist Mono", monospace;
+    text-align: right;
+    color: rgba(244,237,224,0.7);
+    font-size: 13px;
+  }
+  .gap-pill.large { color: var(--accent-2); }
+
+  .bars-header {
+    display: grid;
+    grid-template-columns: 200px 1fr 1fr 70px;
+    gap: 22px;
+    padding-bottom: 10px;
+    font-family: "Geist Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(244,237,224,0.55);
+    border-bottom: 1px solid rgba(244,237,224,0.2);
+  }
+
+  /* Divergence card slide */
+  .divergence-stack {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 32px;
+  }
+  .div-card {
+    background: rgba(244,237,224,0.04);
+    border: 1px solid rgba(244,237,224,0.15);
+    padding: 28px; border-radius: 2px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .div-card:hover { background: rgba(244,237,224,0.08); border-color: var(--accent-2); }
+  .div-card .rank {
+    font-family: var(--font-display); font-style: italic;
+    font-size: 14px; color: var(--accent-2);
+    margin-bottom: 8px;
+  }
+  .div-card h4 {
+    font-family: var(--font-display); font-size: 24px; font-weight: 400;
+    margin: 0 0 10px; line-height: 1.15;
+  }
+  .div-card .judgment {
+    font-family: var(--font-serif); font-size: 14px; line-height: 1.55;
+    color: rgba(244,237,224,0.78); margin: 0 0 16px;
+  }
+  .div-card .quote {
+    border-left: 2px solid var(--accent);
+    padding-left: 14px;
+    font-family: var(--font-serif); font-style: italic;
+    font-size: 14px; line-height: 1.5;
+    color: rgba(244,237,224,0.85);
+    margin: 0;
+  }
+  .div-card .quote-meta {
+    margin-top: 8px;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: rgba(244,237,224,0.5);
+  }
+
+  /* Slide: 5 divergences (full list) */
+  .div-row {
+    display: grid;
+    grid-template-columns: 30px 1fr 100px;
+    align-items: center; gap: 22px;
+    padding: 24px 0;
+    border-bottom: 1px solid rgba(244,237,224,0.12);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .div-row:hover { background: rgba(244,237,224,0.04); }
+  .div-row .num {
+    font-family: var(--font-display); font-style: italic;
+    color: var(--accent-2);
+    font-size: 22px;
+  }
+  .div-row h4 {
+    font-family: var(--font-display);
+    font-size: 22px; font-weight: 400; margin: 0 0 4px;
+    line-height: 1.2;
+  }
+  .div-row p {
+    font-family: var(--font-serif); color: rgba(244,237,224,0.7);
+    font-size: 14px; line-height: 1.5; margin: 0;
+    max-width: 700px;
+  }
+  .div-row .gap {
+    font-family: "Geist Mono", monospace;
+    text-align: right; color: var(--accent);
+    font-size: 16px;
+  }
+
+  /* Recommendations slide */
+  .recs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px;
+  }
+  .rec {
+    border-top: 2px solid var(--accent-2);
+    padding-top: 18px;
+  }
+  .rec .num {
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    color: var(--accent-2); letter-spacing: 0.12em;
+    margin-bottom: 18px;
+  }
+  .rec h4 {
+    font-family: var(--font-display); font-size: 26px; font-weight: 400;
+    margin: 0 0 10px; line-height: 1.1; letter-spacing: -0.01em;
+  }
+  .rec p {
+    font-family: var(--font-serif); font-size: 15px; line-height: 1.55;
+    color: rgba(244,237,224,0.85); margin: 0;
+  }
+  .rec .stake {
+    margin-top: 14px;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    color: rgba(244,237,224,0.5);
+  }
+  .rec .stake b { color: var(--accent-2); font-weight: 500; }
+
+  /* Drill-down overlay */
+  .drill {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(16,36,58,0.85);
+    backdrop-filter: blur(6px);
+    display: grid; grid-template-rows: auto 1fr;
+    animation: fade 0.2s;
+  }
+  @keyframes fade { from { opacity: 0; } }
+  .drill-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 18px 32px;
+    background: var(--bg); color: var(--ink);
+    border-bottom: 1px solid var(--rule);
+  }
+  .drill-bar h3 {
+    font-family: var(--font-display); font-weight: 400; font-size: 22px;
+    margin: 0;
+  }
+  .drill-close {
+    width: 32px; height: 32px;
+    display: grid; place-items: center;
+    border-radius: 999px;
+    background: rgba(16,36,58,0.08);
+    color: var(--ink);
+  }
+  .drill-body {
+    background: var(--bg); color: var(--ink);
+    overflow: auto;
+    padding: 48px 64px;
+  }
+  .drill-inner {
+    max-width: 880px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 320px; gap: 56px;
+  }
+  .drill-finding h2 {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: 36px; line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin: 0 0 16px;
+  }
+  .drill-finding h2 em { font-style: italic; color: var(--accent); }
+  .drill-finding .judgment {
+    font-family: var(--font-serif); font-size: 17px;
+    line-height: 1.6; color: var(--ink-2);
+    margin: 0 0 32px; max-width: 580px;
+    text-wrap: pretty;
+  }
+
+  .evidence-list { display: flex; flex-direction: column; gap: 14px; }
+  .ev {
+    background: var(--paper); border: 1px solid var(--rule);
+    border-radius: 2px; padding: 16px 18px;
+  }
+  .ev-header {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 8px;
+    font-family: "Geist Mono", monospace;
+    font-size: 10px; letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .ev-header .src { color: var(--ink); font-weight: 500; }
+  .ev-quote {
+    font-family: var(--font-serif); font-size: 15px;
+    line-height: 1.5; color: var(--ink);
+    margin: 0;
+    border-left: 2px solid var(--accent);
+    padding-left: 14px;
+  }
+
+  .drill-side {
+    border-left: 1px solid var(--rule);
+    padding-left: 32px;
+  }
+  .drill-side h4 {
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.12em;
+    color: var(--muted); margin: 0 0 12px;
+  }
+  .drill-meta-row {
+    display: flex; justify-content: space-between;
+    padding: 10px 0; border-bottom: 1px solid var(--rule-soft);
+    font-family: var(--font-serif); font-size: 14px;
+  }
+  .drill-meta-row .k { color: var(--muted); }
+
+  /* responsive */
+  @media (max-width: 900px) {
+    .page-header { grid-template-columns: 1fr; gap: 24px; }
+    .priority-row { grid-template-columns: 24px 1fr 32px; }
+    .priority-row .weight-bar, .priority-row .weight-num { display: none; }
+    .sources-grid { grid-template-columns: 1fr; }
+    .process-stage { grid-template-columns: 1fr; gap: 32px; }
+    .deck-frame { grid-template-columns: 40px 1fr 40px; }
+    .slide { padding: 32px 24px; }
+    .divergence-stack { grid-template-columns: 1fr; }
+    .recs { grid-template-columns: 1fr; }
+    .drill-inner { grid-template-columns: 1fr; gap: 24px; }
+    .drill-body { padding: 32px 20px; }
+  }
+</style>
+<link rel="stylesheet" href="../shared/agent-frame.css" />
+</head>
+<body
+  data-agent-name="Plumbline"
+  data-agent-mark="P"
+  data-host-tab="Calendar — May 25"
+  data-host-url="calendar.google.com/r/week/2026/5/25"
+  data-accent="#c45a3f"
+  data-sb-bg="#FAF6EC">
+<div id="app"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel">
+const { useState, useEffect, useRef, useMemo } = React;
+
+// ============ FIXTURE DATA ============
+const INITIAL_PRIORITIES = [
+  { label: "Win the enterprise tier", weight: 35 },
+  { label: "Retain top engineering talent", weight: 20 },
+  { label: "Ship the agent platform v2", weight: 20 },
+  { label: "Open the EU market", weight: 15 },
+  { label: "Cut burn by 15%", weight: 10 },
+];
+
+const DIVERGENCES = [
+  {
+    rank: 1,
+    title: "EU market is a stated priority, but nobody's working on it.",
+    stated: "EU market",
+    statedWeight: 15,
+    actualWeight: 2,
+    gap: -13,
+    judgment: "Your calendar shows zero EU customer calls in the last 60 days. The two people tagged as 'EU lead' are 80%+ allocated to enterprise renewals. No one disagrees that it's a priority — it just keeps losing to whatever is on fire.",
+    evidence: [
+      { source: "Slack #leadership", who: "You", when: "Apr 14, 2026", quote: "We have to be in Frankfurt by Q3 or we're going to get lapped. This is the year." },
+      { source: "Calendar", who: "Calendar data", when: "Mar–May 2026", quote: "62 customer calls logged in window. 0 with EU prospects. 4 cancelled EU intro calls." },
+      { source: "1:1 with Priya", who: "Priya (VP Sales)", when: "May 6, 2026", quote: "I keep meaning to put the EU plan on your desk. It keeps getting bumped by NetSuite and the Visa renewal." },
+    ],
+  },
+  {
+    rank: 2,
+    title: "Cutting burn isn't a priority, it's the loudest priority.",
+    stated: "Cut burn 15%",
+    statedWeight: 10,
+    actualWeight: 28,
+    gap: 18,
+    judgment: "You weighted this lowest, but it's where 28% of your decisions go — every offer pulled, every hire deferred, every vendor renegotiation lands on your desk. Either the weight is wrong, or you're spending senior attention on something you've said is a junior priority.",
+    evidence: [
+      { source: "Calendar", who: "Calendar data", when: "Mar–May 2026", quote: "18 budget/finance meetings (avg 47min). 9 hiring-approval reviews. 4 vendor renegotiations attended personally." },
+      { source: "Email thread", who: "You → Finance", when: "May 9, 2026", quote: "Let me see every contract over $25K before it renews. I'm not delegating this one." },
+      { source: "Board prep memo", who: "You", when: "Apr 28, 2026", quote: "Conservative spend posture through Q3 is the single non-negotiable for me right now." },
+    ],
+  },
+  {
+    rank: 3,
+    title: "Retention has dropped off your actual calendar.",
+    stated: "Retain talent",
+    statedWeight: 20,
+    actualWeight: 8,
+    gap: -12,
+    judgment: "You held weekly 1:1s with all six staff engineers in January. Since the agent platform deadline slipped, four of those have moved to bi-weekly and two have been cancelled twice in a row. The pattern is consistent with the pre-departure signature of two of your last three IC leaves.",
+    evidence: [
+      { source: "Calendar", who: "Calendar data", when: "Jan–May 2026", quote: "Staff eng 1:1s: 24 held in Jan–Feb, 9 held in Mar–Apr. 5 cancelled by you, 1 by them." },
+      { source: "Slack DM", who: "Kenji (Staff Eng)", when: "May 12, 2026", quote: "totally fine to skip again, but for the record this is the 4th time. nbd just flagging." },
+      { source: "1:1 with COO", who: "Sam (COO)", when: "May 5, 2026", quote: "I'm hearing the staff group is feeling un-managed. Not angry yet. Adjacent to angry." },
+    ],
+  },
+  {
+    rank: 4,
+    title: "The agent platform v2 is on-track — and you're still in every meeting.",
+    stated: "Agent platform v2",
+    statedWeight: 20,
+    actualWeight: 31,
+    gap: 11,
+    judgment: "The team is shipping on cadence and the architecture is settled. Your continued attendance in 11+ weekly platform meetings is a signal that you don't fully trust the handoff to Dani, or that you don't have a clear successor in the room. Worth naming which.",
+    evidence: [
+      { source: "Calendar", who: "Calendar data", when: "Apr–May 2026", quote: "Attended: platform standup (5x/wk), platform arch review (2x/wk), platform GTM sync (1x/wk). 11 hrs/wk total." },
+      { source: "1:1 with Dani", who: "Dani (Eng Lead)", when: "May 8, 2026", quote: "I think I'm okay to run arch review without you for a while. You haven't disagreed with a call in 6 weeks." },
+    ],
+  },
+  {
+    rank: 5,
+    title: "Enterprise tier wins are concentrated in one rep.",
+    stated: "Win enterprise",
+    statedWeight: 35,
+    actualWeight: 31,
+    gap: -4,
+    judgment: "The weight is roughly right. The risk is concentration: 70% of enterprise time is on three deals, all sourced by Priya. If Priya is out for any reason, your top stated priority loses its operator.",
+    evidence: [
+      { source: "Salesforce", who: "Pipeline data", when: "May 18, 2026", quote: "Enterprise pipeline > $250K: 7 deals open. Priya is primary contact on 5. Two of remaining 2 stalled 30+ days." },
+    ],
+  },
+];
+
+const RECOMMENDATIONS = [
+  {
+    n: "Recommendation 01",
+    title: "Move EU from 'priority' to 'project,' or move it off the list.",
+    body: "It is currently neither. Either name a single owner with budget by end of next week, or cut it from the stated priorities so the org isn't pretending it's being worked on.",
+    stake: "Forcing function: Friday standup",
+  },
+  {
+    n: "Recommendation 02",
+    title: "Re-weight burn to the top, or stop personally approving every contract.",
+    body: "Senior CEO attention on a 10%-weighted item compounds into the most expensive line on the P&L. Pick one: the weight is wrong, or the behavior is.",
+    stake: "Forcing function: next finance review",
+  },
+  {
+    n: "Recommendation 03",
+    title: "Restore weekly staff-eng 1:1s before the end of the month.",
+    body: "Three of the four cancellation patterns we found match the signal you already know from the last departure. Treat this as an emergency calendar lock, not a goal.",
+    stake: "Forcing function: this Friday",
+  },
+];
+
+const PROCESS_LINES = [
+  ["00:00", "Connecting calendar (104 events in last 60 days)"],
+  ["00:02", "Reading Slack #leadership, #product, #eng-staff (3,408 messages)"],
+  ["00:04", "Loading board prep memos × 2 and last quarterly review"],
+  ["00:06", "Categorizing 104 meetings against your 5 stated priorities"],
+  ["00:09", "Tagging 412 outbound emails to executives by topic"],
+  ["00:11", "Cross-checking calendar attendance against priority weights"],
+  ["00:13", "First-pass divergence detection: 11 candidates"],
+  ["00:14", "Filtering for divergences with supporting evidence ≥3 sources"],
+  ["00:16", "Remaining: 5 high-confidence divergences"],
+  ["00:18", "Drafting judgment narrative per divergence"],
+  ["00:21", "Generating CEO-level recommendations"],
+  ["00:22", "Sanity-checking each claim against source. Ready to read."],
+];
+
+// ============ STEP HEADER ============
+function StepHeader({ step, setStep, canAdvance }) {
+  const steps = ["Priorities", "Data", "Process", "Audit", ""];
+  return (
+    <div className="topbar">
+      <div className="brand">
+        <div className="brand-mark">P</div>
+        <div className="brand-name"><em>Plumbline</em></div>
+      </div>
+      <div className="nav-steps">
+        {steps.slice(0,4).map((s, i) => (
+          <div
+            key={i}
+            className={`step ${step === i ? "active" : ""} ${step > i ? "done" : ""}`}
+            onClick={() => { if (step > i || canAdvance(i)) setStep(i); }}>
+            <span className="n">{String(i+1).padStart(2,"0")}</span>{s}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ============ STEP 1: PRIORITIES ============
+function PrioritiesStep({ priorities, setPriorities, onNext }) {
+  const total = priorities.reduce((s, p) => s + p.weight, 0);
+  const ok = total === 100;
+  const over = total > 100;
+
+  const updateWeight = (i, dx) => {
+    const next = [...priorities];
+    next[i] = { ...next[i], weight: Math.max(0, Math.min(100, next[i].weight + dx)) };
+    setPriorities(next);
+  };
+
+  // drag
+  const dragRef = useRef(null);
+  const onMouseDown = (i, e) => {
+    const bar = e.currentTarget;
+    const rect = bar.getBoundingClientRect();
+    const update = (x) => {
+      const pct = Math.max(0, Math.min(100, Math.round(((x - rect.left) / rect.width) * 100)));
+      const next = [...priorities];
+      next[i] = { ...next[i], weight: pct };
+      setPriorities(next);
+    };
+    update(e.clientX);
+    const onMove = (ev) => update(ev.clientX);
+    const onUp = () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+  };
+
+  return (
+    <div className="page" data-screen-label="01 Priorities">
+      <div className="page-header">
+        <div>
+          <div className="eyebrow-row">
+            <span className="eyebrow">Step 01</span>
+            <span className="mono" style={{fontSize:11,color:"var(--muted)"}}>— Priorities</span>
+          </div>
+          <h1>What are your five <em>priorities</em>, and how do you weight them?</h1>
+        </div>
+        <p className="lede">
+          We need your stated allocation before we look at where your attention actually went. Drag the bars to weight. The total must equal 100. You can edit the labels.
+        </p>
+      </div>
+
+      <div className="priorities-list">
+        {priorities.map((p, i) => (
+          <div className="priority-row" key={i}>
+            <div className="idx">P{String(i+1).padStart(2,"0")}</div>
+            <input
+              type="text"
+              value={p.label}
+              onChange={e => {
+                const next = [...priorities];
+                next[i] = { ...next[i], label: e.target.value };
+                setPriorities(next);
+              }}
+              placeholder="A priority…"
+            />
+            <div className="weight-bar" onMouseDown={e => onMouseDown(i, e)}>
+              <div className="fill" style={{ width: `${p.weight}%` }} />
+              {[25,50,75].map(g => <div key={g} className="gridline" style={{ left: `${g}%` }} />)}
+            </div>
+            <div className={`weight-num ${over ? "over" : ""}`}>{p.weight}%</div>
+            <button
+              className="delete-btn"
+              onClick={() => setPriorities(priorities.filter((_,j) => j !== i))}
+              aria-label="Remove">×</button>
+          </div>
+        ))}
+      </div>
+
+      <div className="priorities-footer">
+        <button className="add-priority"
+          onClick={() => setPriorities([...priorities, { label: "", weight: 0 }])}>
+          + Add priority
+        </button>
+        <div className={`total-pill ${ok ? "ok" : over ? "over" : ""}`}>
+          Total
+          <span className="num">{total}</span>
+          / 100
+        </div>
+      </div>
+
+      <div className="cta-row">
+        <button className="cta" onClick={onNext} disabled={!ok || priorities.some(p => !p.label.trim())}>
+          Continue to data <span className="arrow">→</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ============ STEP 2: DATA ============
+function DataStep({ sources, setSources, onNext, onBack }) {
+  const [files, setFiles] = useState([
+    { name: "board-pack-Q1-2026.pdf", size: "2.4 MB" },
+    { name: "exec-staff-handbook.docx", size: "188 KB" },
+  ]);
+  const connected = sources.filter(s => s.connected).length;
+  return (
+    <div className="page" data-screen-label="02 Data sources">
+      <div className="page-header">
+        <div>
+          <div className="eyebrow-row">
+            <span className="eyebrow">Step 02</span>
+            <span className="mono" style={{fontSize:11,color:"var(--muted)"}}>— Data sources</span>
+          </div>
+          <h1>Connect the sources that <em>actually</em> show how your week went.</h1>
+        </div>
+        <p className="lede">
+          We need at least two: usually calendar plus one written channel. Nothing leaves your account. We re-read it on each audit; we do not store it.
+        </p>
+      </div>
+
+      <div className="sources-grid">
+        {sources.map((s, i) => (
+          <div
+            key={s.name}
+            className={`source ${s.connected ? "connected" : ""}`}
+            onClick={() => {
+              const next = [...sources];
+              next[i] = { ...s, connected: !s.connected };
+              setSources(next);
+            }}
+          >
+            <div className={`source-status ${s.connected ? "connected" : "idle"}`}>
+              {s.connected ? "Connected" : "Click to connect"}
+            </div>
+            <div className="ic">{s.glyph}</div>
+            <h4>{s.name}</h4>
+            <p>{s.desc}</p>
+          </div>
+        ))}
+      </div>
+
+      <h3 style={{
+        fontFamily: "var(--font-display)", fontWeight: 400, fontSize: 22,
+        margin: "12px 0 6px", letterSpacing: "-0.01em"
+      }}>Or drop in board memos, strategy docs, or org charts</h3>
+      <p style={{
+        fontFamily: "var(--font-serif)", color: "var(--muted)", fontSize: 14,
+        margin: "0 0 10px"
+      }}>PDFs and docs are great. The richer the written record, the sharper the divergences.</p>
+
+      <div className="upload-zone">
+        <div className="big serif">Drag files here</div>
+        <div className="sml">or click to browse — PDF, DOCX, MD up to 25 MB</div>
+      </div>
+      <div className="uploaded-list">
+        {files.map(f => (
+          <div className="item" key={f.name}>
+            <span>📄</span>
+            <span className="name">{f.name}</span>
+            <span className="size">{f.size}</span>
+          </div>
+        ))}
+      </div>
+
+      <div className="cta-row" style={{justifyContent:"space-between"}}>
+        <button className="cta ghost" onClick={onBack}>← Back</button>
+        <button className="cta" onClick={onNext} disabled={connected < 2}>
+          Run the audit <span className="arrow">→</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ============ STEP 3: PROCESS ============
+function ProcessStep({ onDone }) {
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    if (tick >= PROCESS_LINES.length) {
+      const t = setTimeout(onDone, 900);
+      return () => clearTimeout(t);
+    }
+    const t = setTimeout(() => setTick(tick + 1), tick === 0 ? 400 : 520);
+    return () => clearTimeout(t);
+  }, [tick]);
+  const progress = Math.min(100, Math.round((tick / PROCESS_LINES.length) * 100));
+  return (
+    <div className="page" data-screen-label="03 Processing">
+      <div className="page-header" style={{borderBottom:"none", marginBottom: 12}}>
+        <div>
+          <div className="eyebrow-row">
+            <span className="eyebrow">Step 03</span>
+            <span className="mono" style={{fontSize:11,color:"var(--muted)"}}>— Reading the record</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="process-stage">
+        <div>
+          <div className="process-stat">
+            <em>Reading.</em><br/>
+            Aloud, on purpose.
+          </div>
+          <p className="lede" style={{maxWidth: 460, color: "var(--ink-2)"}}>
+            You should be able to see the cursor move across your own data. If the audit makes a claim you don't believe, you should be able to trace it back to a quoted source.
+          </p>
+          <div className="process-bar">
+            <div className="fill" style={{ width: `${progress}%` }} />
+          </div>
+          <div style={{
+            marginTop: 10,
+            fontFamily: "Geist Mono, monospace", fontSize: 11,
+            color: "var(--muted)", letterSpacing: "0.08em", textTransform: "uppercase"
+          }}>
+            {progress}% — {progress === 100 ? "Done" : "Working"}
+          </div>
+        </div>
+
+        <div className="process-narration">
+          {PROCESS_LINES.slice(0, tick).map(([ts, text], i) => (
+            <span key={i} className={`line ${i === tick - 1 ? "active" : ""}`}>
+              <span className="ts">{ts}</span>{text}
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============ STEP 4: AUDIT DECK ============
+const SLIDES = [
+  "cover",
+  "stated",
+  "actual",
+  "divergences-overview",
+  "div-1",
+  "div-2",
+  "recommendations",
+  "endnote",
+];
+
+function Deck({ priorities, onExit, onOpenDrill }) {
+  const [i, setI] = useState(0);
+  const total = SLIDES.length;
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "ArrowRight" || e.key === " ") setI(x => Math.min(total-1, x+1));
+      if (e.key === "ArrowLeft") setI(x => Math.max(0, x-1));
+      if (e.key === "Escape") onExit();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [total]);
+  const current = SLIDES[i];
+  return (
+    <div className="deck-shell" data-screen-label={`04 Audit · ${current}`}>
+      <div className="deck-topbar">
+        <div className="brand">
+          <div className="brand-mark">P</div>
+          <div className="brand-name" style={{color:"var(--ivory)"}}><em>Plumbline</em></div>
+        </div>
+        <div className="deck-counter">
+          <span className="cur">{String(i+1).padStart(2,"0")}</span> / {String(total).padStart(2,"0")}
+        </div>
+        <button onClick={onExit} className="step" style={{border:"1px solid rgba(244,237,224,0.2)", borderRadius:999, padding:"6px 14px"}}>
+          ← Back to setup
+        </button>
+      </div>
+      <div className="deck-frame">
+        <button className="deck-arrow" onClick={() => setI(x => Math.max(0, x-1))} disabled={i===0}>‹</button>
+        <DeckSlide name={current} priorities={priorities} onOpenDrill={onOpenDrill} />
+        <button className="deck-arrow" onClick={() => setI(x => Math.min(total-1, x+1))} disabled={i===total-1}>›</button>
+      </div>
+    </div>
+  );
+}
+
+function DeckSlide({ name, priorities, onOpenDrill }) {
+  if (name === "cover") {
+    return (
+      <div className="slide">
+        <div className="slide-eyebrow">Strategic Alignment Audit · Confidential · For Maya Okafor</div>
+        <h2>Where you said your <em>attention</em> would go.<br/>Where it <em>actually</em> went.</h2>
+        <p className="slide-lede">
+          Sixty days of Maya's calendar, Slack, board memos, and email — read against the five priorities she set on April 1.
+        </p>
+        <div style={{marginTop:48, display:"flex", gap: 48,
+          fontFamily:"Geist Mono, monospace", fontSize:11,
+          letterSpacing:"0.12em", textTransform:"uppercase",
+          color:"rgba(244,237,224,0.55)"
+        }}>
+          <div><div>Window</div><div style={{color:"var(--ivory)", marginTop:4, fontSize:14, letterSpacing:"0.04em"}}>Mar 21 – May 21, 2026</div></div>
+          <div><div>Sources</div><div style={{color:"var(--ivory)", marginTop:4, fontSize:14, letterSpacing:"0.04em"}}>Calendar · Slack · Email · 4 docs</div></div>
+          <div><div>Findings</div><div style={{color:"var(--ivory)", marginTop:4, fontSize:14, letterSpacing:"0.04em"}}>5 divergences · 3 recs</div></div>
+        </div>
+      </div>
+    );
+  }
+
+  if (name === "stated") {
+    return (
+      <div className="slide">
+        <div className="slide-eyebrow">Slide 02 · Your stated priorities</div>
+        <h2>What you said <em>mattered most</em> at the April offsite.</h2>
+        <div style={{marginTop:24}}>
+          <div className="bars-header">
+            <div>Priority</div>
+            <div>Stated weight</div>
+            <div></div>
+            <div style={{textAlign:"right"}}>%</div>
+          </div>
+          {priorities.map((p, idx) => (
+            <div className="bars-row" key={idx}>
+              <div className="label">
+                {p.label}
+                <span className="sub">Priority {String(idx+1).padStart(2,"0")}</span>
+              </div>
+              <div className="stack-bar"><div className="fill" style={{ width: `${p.weight}%` }} /></div>
+              <div />
+              <div className="gap-pill" style={{color:"var(--ivory)"}}>{p.weight}%</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (name === "actual") {
+    const actualMap = { "Win the enterprise tier": 31, "Retain top engineering talent": 8, "Ship the agent platform v2": 31, "Open the EU market": 2, "Cut burn by 15%": 28 };
+    return (
+      <div className="slide">
+        <div className="slide-eyebrow">Slide 03 · Your actual allocation</div>
+        <h2>Where your <em>attention</em> actually went.</h2>
+        <p className="slide-lede" style={{marginBottom:32}}>
+          Calendar minutes, Slack messages, and email volume, weighted by source and tagged by priority.
+        </p>
+        <div className="bars-header">
+          <div>Priority</div>
+          <div>Stated</div>
+          <div>Actual</div>
+          <div style={{textAlign:"right"}}>Gap</div>
+        </div>
+        {priorities.map((p, idx) => {
+          const actual = actualMap[p.label] ?? 0;
+          const gap = actual - p.weight;
+          return (
+            <div className="bars-row" key={idx}>
+              <div className="label">{p.label}</div>
+              <div className="stack-bar"><div className="fill" style={{ width: `${p.weight}%` }} /></div>
+              <div className="stack-bar actual"><div className="fill" style={{ width: `${actual}%` }} /></div>
+              <div className={`gap-pill ${Math.abs(gap) >= 10 ? "large" : ""}`}>
+                {gap > 0 ? `+${gap}` : gap}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
+  if (name === "divergences-overview") {
+    return (
+      <div className="slide">
+        <div className="slide-eyebrow">Slide 04 · The five divergences</div>
+        <h2>Five places where what you said and what you did <em>came apart</em>.</h2>
+        <p className="slide-lede" style={{marginBottom:16}}>Click any row to drill into the evidence.</p>
+        <div style={{marginTop:24}}>
+          {DIVERGENCES.map(d => (
+            <div className="div-row" key={d.rank} onClick={() => onOpenDrill(d.rank)}>
+              <div className="num">0{d.rank}</div>
+              <div>
+                <h4>{d.title}</h4>
+                <p>{d.judgment.split(".")[0] + "."}</p>
+              </div>
+              <div className="gap">{d.gap > 0 ? `+${d.gap}` : d.gap} pts</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (name === "div-1") {
+    return <DivergenceSlide d={DIVERGENCES[0]} onOpenDrill={onOpenDrill} otherIdx={1} />;
+  }
+  if (name === "div-2") {
+    return <DivergenceSlide d={DIVERGENCES[1]} onOpenDrill={onOpenDrill} otherIdx={2} />;
+  }
+
+  if (name === "recommendations") {
+    return (
+      <div className="slide">
+        <div className="slide-eyebrow">Slide 07 · Three things to decide this week</div>
+        <h2>Three calls only <em>you</em> can make.</h2>
+        <div className="recs" style={{marginTop:40}}>
+          {RECOMMENDATIONS.map((r, i) => (
+            <div className="rec" key={i}>
+              <div className="num">{r.n}</div>
+              <h4>{r.title}</h4>
+              <p>{r.body}</p>
+              <div className="stake">→ <b>{r.stake}</b></div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (name === "endnote") {
+    return (
+      <div className="slide">
+        <div className="slide-eyebrow">Endnote</div>
+        <h2>This audit is one <em>reading</em>, not a verdict.</h2>
+        <p className="slide-lede">
+          Every claim above is one click from its source. If a finding is wrong, follow it to where we got it wrong, and we'll re-run.
+        </p>
+        <div style={{marginTop:64, display:"flex", gap: 56, alignItems:"center"}}>
+          <div style={{
+            fontFamily:"var(--font-display)", fontStyle:"italic",
+            fontSize: 48, color:"var(--accent-2)", letterSpacing:"-0.02em"
+          }}>—</div>
+          <div style={{
+            fontFamily:"Geist Mono, monospace", fontSize:11,
+            letterSpacing:"0.12em", textTransform:"uppercase",
+            color:"rgba(244,237,224,0.6)", lineHeight: 1.8
+          }}>
+            <div>Next audit suggested · Jul 21, 2026</div>
+            <div>Or sooner if you change priorities</div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  return null;
+}
+
+function DivergenceSlide({ d, onOpenDrill }) {
+  return (
+    <div className="slide">
+      <div className="slide-eyebrow">Divergence 0{d.rank} · {d.stated}</div>
+      <h2 style={{maxWidth: 1100}}>{d.title.replace(/\.$/, "")}<em>.</em></h2>
+      <div className="divergence-stack" style={{marginTop: 32}}>
+        <div>
+          <div style={{
+            fontFamily:"Geist Mono, monospace", fontSize:11,
+            letterSpacing:"0.12em", textTransform:"uppercase",
+            color:"rgba(244,237,224,0.6)", marginBottom: 10
+          }}>The judgment call</div>
+          <p style={{
+            fontFamily:"var(--font-serif)", fontSize: 18,
+            lineHeight: 1.55, color: "rgba(244,237,224,0.92)",
+            margin: 0, textWrap: "pretty"
+          }}>{d.judgment}</p>
+          <button
+            onClick={() => onOpenDrill(d.rank)}
+            style={{
+              marginTop: 28,
+              fontFamily:"Geist Mono, monospace", fontSize: 11,
+              letterSpacing: "0.1em", textTransform: "uppercase",
+              color: "var(--accent-2)", display:"inline-flex", gap: 8, alignItems:"center"
+            }}>
+            Drill into {d.evidence.length} pieces of evidence →
+          </button>
+        </div>
+        <div>
+          <div style={{
+            fontFamily:"Geist Mono, monospace", fontSize:11,
+            letterSpacing:"0.12em", textTransform:"uppercase",
+            color:"rgba(244,237,224,0.6)", marginBottom: 10
+          }}>One quote</div>
+          <blockquote className="quote" style={{
+            margin: 0, padding: "4px 0 4px 16px",
+            borderLeft: "2px solid var(--accent)",
+            fontFamily:"var(--font-serif)", fontStyle:"italic",
+            fontSize: 22, lineHeight: 1.4,
+            color: "var(--ivory)",
+            textWrap:"pretty"
+          }}>
+            "{d.evidence[0].quote}"
+          </blockquote>
+          <div style={{
+            marginTop: 12,
+            fontFamily:"Geist Mono, monospace", fontSize: 10,
+            letterSpacing:"0.1em", textTransform:"uppercase",
+            color: "rgba(244,237,224,0.55)"
+          }}>
+            — {d.evidence[0].who} · {d.evidence[0].source} · {d.evidence[0].when}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============ DRILL-DOWN OVERLAY ============
+function Drill({ rank, onClose }) {
+  const d = DIVERGENCES.find(x => x.rank === rank);
+  if (!d) return null;
+  return (
+    <div className="drill" data-screen-label={`05 Drill · divergence ${rank}`}>
+      <div className="drill-bar">
+        <h3>Divergence 0{rank} — Evidence</h3>
+        <button className="drill-close" onClick={onClose}>×</button>
+      </div>
+      <div className="drill-body">
+        <div className="drill-inner">
+          <div className="drill-finding">
+            <h2>{d.title.replace(/\.$/, "")}<em>.</em></h2>
+            <p className="judgment">{d.judgment}</p>
+
+            <h4 style={{
+              fontFamily:"Geist Mono, monospace", fontSize: 11,
+              letterSpacing:"0.12em", textTransform:"uppercase",
+              color:"var(--muted)", margin:"0 0 14px"
+            }}>{d.evidence.length} sources</h4>
+
+            <div className="evidence-list">
+              {d.evidence.map((e, i) => (
+                <div className="ev" key={i}>
+                  <div className="ev-header">
+                    <span className="src">{e.source}</span>
+                    <span>{e.who} · {e.when}</span>
+                  </div>
+                  <p className="ev-quote">"{e.quote}"</p>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="drill-side">
+            <h4>At a glance</h4>
+            <div className="drill-meta-row">
+              <span className="k">Stated weight</span><span>{d.statedWeight}%</span>
+            </div>
+            <div className="drill-meta-row">
+              <span className="k">Actual weight</span><span>{d.actualWeight}%</span>
+            </div>
+            <div className="drill-meta-row">
+              <span className="k">Gap</span><span style={{color:"var(--accent)"}}>{d.gap > 0 ? `+${d.gap}` : d.gap} pts</span>
+            </div>
+            <div className="drill-meta-row">
+              <span className="k">Sources</span><span>{d.evidence.length}</span>
+            </div>
+            <div className="drill-meta-row">
+              <span className="k">Confidence</span><span>High</span>
+            </div>
+
+            <h4 style={{marginTop:32}}>Why this matters</h4>
+            <p style={{fontFamily:"var(--font-serif)", fontSize: 14, lineHeight: 1.55, color: "var(--ink-2)", margin: 0}}>
+              Divergences over 10 points are the ones a board would ask about. This one is well past that line.
+            </p>
+
+            <h4 style={{marginTop:32}}>If wrong, tell us</h4>
+            <p style={{fontFamily:"var(--font-serif)", fontSize: 14, lineHeight: 1.55, color: "var(--ink-2)", margin: 0}}>
+              Click any evidence card to dispute its tagging. We'll re-run with your correction folded in.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============ APP ============
+function App() {
+  const [step, setStep] = useState(0);
+  const [priorities, setPriorities] = useState(INITIAL_PRIORITIES);
+  const [sources, setSources] = useState([
+    { name: "Google Calendar", desc: "Meetings, attendance, time blocks. The skeleton of your week.", glyph: "C", connected: true },
+    { name: "Slack", desc: "#leadership, #product, DMs you've opted in. Tone, themes, what you actually wrote.", glyph: "S", connected: true },
+    { name: "Gmail", desc: "Outbound only. We read what you sent, not what was sent to you.", glyph: "M", connected: false },
+    { name: "Notion", desc: "Board memos, strategy docs, planning notes. The official record.", glyph: "N", connected: true },
+    { name: "Linear", desc: "Roadmap, milestones, cycle planning. What's on the board.", glyph: "L", connected: false },
+    { name: "Salesforce", desc: "Pipeline, deal stage, account ownership.", glyph: "F", connected: false },
+  ]);
+  const [drillRank, setDrillRank] = useState(null);
+
+  const canAdvance = (i) => {
+    if (i === 0) return true;
+    if (i === 1) return priorities.reduce((s,p)=>s+p.weight,0) === 100;
+    if (i === 2) return sources.filter(s => s.connected).length >= 2;
+    if (i === 3) return false; // processing not skippable
+    return true;
+  };
+
+  if (step === 3) {
+    return (
+      <>
+        <Deck
+          priorities={priorities}
+          onExit={() => setStep(0)}
+          onOpenDrill={(r) => setDrillRank(r)}
+        />
+        {drillRank && <Drill rank={drillRank} onClose={() => setDrillRank(null)} />}
+      </>
+    );
+  }
+
+  return (
+    <>
+      <StepHeader step={step} setStep={setStep} canAdvance={canAdvance} />
+      {step === 0 && <PrioritiesStep priorities={priorities} setPriorities={setPriorities} onNext={() => setStep(1)} />}
+      {step === 1 && <DataStep sources={sources} setSources={setSources} onNext={() => setStep(2)} onBack={() => setStep(0)} />}
+      {step === 2 && <ProcessStep onDone={() => setStep(3)} />}
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("app")).render(<App />);
+</script>
+<template id="agent-onboarding">
+<section data-step="welcome">
+  <div class="sb-eyebrow">Plumbline · New install</div>
+  <h1 class="sb-h1"><em>Plumbline</em> reads your week against your priorities.</h1>
+  <p class="sb-lede">A weekly diagnostic that compares the priorities you set with the way your attention actually goes.</p>
+  <div class="sb-rows">
+    <div class="sb-row"><span class="k">01</span><div><div class="t">Reads your calendar</div><div class="d">Meetings, attendance, time blocks — only the ones you grant.</div></div></div>
+    <div class="sb-row"><span class="k">02</span><div><div class="t">Reads outbound writing</div><div class="d">What you sent. Never your inbox.</div></div></div>
+    <div class="sb-row"><span class="k">03</span><div><div class="t">Forms a weekly read</div><div class="d">One page each Monday on where you drifted.</div></div></div>
+  </div>
+  <div class="sb-actions" style="">
+    <button class="sb-btn" data-next>Set up — 2 min</button>
+    <button class="sb-skip" data-next>Skip onboarding</button>
+  </div>
+</section>
+<section data-step="perms">
+  <div class="sb-eyebrow">Permissions</div>
+  <h2 class="sb-h2">Two <em>permissions</em> and we're off.</h2>
+  <p class="sb-lede">Granular by surface. Revoke any time.</p>
+  <div class="sb-perm">
+    <div class="sb-perm-ic">⊙</div>
+    <div class="sb-perm-body"><div class="sb-perm-t">Google Calendar</div><div class="sb-perm-d">Meetings, attendance, time blocks.</div></div>
+    <button class="sb-perm-allow" data-perm-allow>Allow</button>
+  </div>
+  <div class="sb-perm">
+    <div class="sb-perm-ic">⊙</div>
+    <div class="sb-perm-body"><div class="sb-perm-t">Gmail · outbound</div><div class="sb-perm-d">What you wrote. Never your inbox.</div></div>
+    <button class="sb-perm-allow" data-perm-allow>Allow</button>
+  </div>
+  <div class="sb-actions" style="margin-top: 28px;">
+    <button class="sb-btn" data-next>Continue</button>
+    <button class="sb-skip" data-back>Back</button>
+  </div>
+</section>
+<section data-step="live">
+  <div class="sb-eyebrow">✓ Set up</div>
+  <h1 class="sb-h2">I'll <em>fade back</em>. Your weekly read lands Monday at 8am.</h1>
+  <p class="sb-lede">Re-open from the toolbar chip to set priorities, see this week, or open the full quarterly audit.</p>
+  
+  <div class="sb-actions" style="margin-top: 32px;">
+    <button class="sb-btn" data-next>Open the audit</button>
+    <button class="sb-skip" data-restart>Restart</button>
+  </div>
+</section>
+</template>
+<script src="../shared/host-pages.js"></script>
+<script src="../shared/agent-frame.js"></script>
+</body>
+</html>

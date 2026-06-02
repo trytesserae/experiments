@@ -1,0 +1,644 @@
+/* ============================================================
+   agent-frame.css — Shared shell that makes each prototype look
+   like a Chrome browser running an installed agent/extension.
+
+   Used by all 9 prototypes. Each one provides its own:
+   - --acc (accent color)
+   - body[data-agent-name] (brand label)
+   - body[data-host-tab] (tab title)
+   - body[data-host-url] (URL bar text)
+   - host page content (rendered by the prototype as background)
+   - sidebar content (rendered as overlay)
+   ============================================================ */
+
+/* — Reset for prototypes that previously controlled the body — */
+body.agent {
+  margin: 0; padding: 0;
+  height: 100vh; width: 100vw;
+  overflow: hidden;
+  background: #0A0A0A;
+  font-family: 'Geist', 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  color: #fafafa;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+
+/* The Chrome window — centered, fixed aspect, scales to viewport */
+.cw {
+  width: min(96vw, calc((100vh - 90px) * 1.65));
+  height: min(calc(100vh - 90px), 96vw / 1.65);
+  max-width: 1480px;
+  max-height: 900px;
+  background: #35363a;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow:
+    0 30px 90px rgba(0,0,0,0.5),
+    0 0 0 1px rgba(255,255,255,0.06);
+  display: flex; flex-direction: column;
+}
+
+/* Tab bar */
+.cw-tabs {
+  height: 44px;
+  background: #202124;
+  display: flex; align-items: center;
+  padding-right: 8px;
+  flex-shrink: 0;
+}
+.cw-traffic { display: flex; gap: 8px; padding: 0 14px; }
+.cw-traffic span {
+  width: 12px; height: 12px; border-radius: 50%;
+}
+.cw-traffic .r { background: #ff5f57; }
+.cw-traffic .y { background: #febc2e; }
+.cw-traffic .g { background: #28c840; }
+
+.cw-tab-row { display: flex; align-items: flex-end; height: 100%; padding-left: 4px; flex: 1; gap: 1px; }
+.cw-tab {
+  position: relative;
+  height: 34px;
+  align-self: flex-end;
+  padding: 0 14px;
+  display: flex; align-items: center; gap: 8px;
+  background: transparent;
+  border-radius: 8px 8px 0 0;
+  min-width: 160px;
+  max-width: 220px;
+  font-size: 12px;
+  color: #9aa0a6;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.cw-tab.active {
+  background: #35363a;
+  color: #e8eaed;
+}
+.cw-tab .fav {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: #5f6368;
+  flex-shrink: 0;
+}
+.cw-tab .ttl { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.cw-tab-scoop-l, .cw-tab-scoop-r {
+  position: absolute; bottom: 0;
+  width: 8px; height: 10px;
+}
+.cw-tab-scoop-l { left: -8px; }
+.cw-tab-scoop-r { right: -8px; transform: scaleX(-1); }
+.cw-tab.active .cw-tab-scoop-l,
+.cw-tab.active .cw-tab-scoop-r {
+  background:
+    radial-gradient(circle at 100% 0, transparent 0 8px, #35363a 8.5px);
+}
+
+/* Toolbar with URL bar + extension icon */
+.cw-toolbar {
+  height: 40px;
+  background: #35363a;
+  display: flex; align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  flex-shrink: 0;
+}
+.cw-nav {
+  display: flex; gap: 2px;
+  color: #9aa0a6;
+}
+.cw-nav button {
+  width: 28px; height: 28px;
+  background: transparent; border: 0;
+  color: inherit; cursor: pointer;
+  border-radius: 50%;
+  font-size: 14px;
+}
+.cw-nav button:hover { background: rgba(255,255,255,0.06); }
+
+.cw-url {
+  flex: 1;
+  height: 30px;
+  background: #282a2d;
+  border-radius: 15px;
+  display: flex; align-items: center;
+  padding: 0 14px;
+  gap: 10px;
+  font-size: 13px;
+  color: #e8eaed;
+  margin: 0 6px;
+  min-width: 0;
+}
+.cw-url .lock {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: #9aa0a6;
+  opacity: 0.5;
+  flex-shrink: 0;
+}
+.cw-url .site { font-weight: 500; }
+.cw-url .path { color: #9aa0a6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Extension area on the right of the URL bar */
+.cw-ext-area {
+  display: flex; align-items: center;
+  gap: 4px;
+  padding-left: 4px;
+}
+.cw-ext-area .dot {
+  width: 16px; height: 16px; border-radius: 50%;
+  background: rgba(154, 160, 166, 0.3);
+}
+
+/* The extension icon chip — pulses when open */
+.agent-chip {
+  width: 30px; height: 30px;
+  border: 0; border-radius: 8px;
+  cursor: pointer;
+  position: relative;
+  display: grid; place-items: center;
+  background: var(--acc, #f4ede0);
+  color: #0A0A0A;
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-size: 16px;
+  font-weight: 500;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.agent-chip:hover { transform: translateY(-1px); }
+.agent-chip::after {
+  content: '';
+  position: absolute;
+  top: 3px; right: 3px;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--acc, #f4ede0);
+  box-shadow: 0 0 6px var(--acc, #f4ede0);
+  animation: chip-pulse 2s ease-in-out infinite;
+}
+@keyframes chip-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.7); }
+}
+.cw-profile {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: linear-gradient(135deg, #888, #444);
+  color: #fff;
+  display: grid; place-items: center;
+  font-family: 'Instrument Serif', serif;
+  font-style: italic;
+  font-size: 12px;
+  margin-left: 4px;
+}
+
+/* Window body: host content + sidebar overlay */
+.cw-body {
+  flex: 1;
+  background: #fff;
+  display: flex;
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Host pane — where the prototype's main content lives (background context) */
+.host-pane {
+  flex: 1;
+  overflow: auto;
+  background: var(--host-bg, #fafafa);
+  min-width: 0;
+  position: relative;
+}
+
+/* Sidebar — slides in from the right, contains the extension UI */
+.sb-pane {
+  width: 0;
+  background: var(--sb-bg, #FAFAFA);
+  color: var(--sb-ink, #0A0A0A);
+  border-left: 1px solid rgba(0,0,0,0.08);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: width 500ms cubic-bezier(.16,1,.3,1);
+}
+.cw-body.sb-open .sb-pane { width: var(--sb-w, 400px); }
+.sb-inner {
+  width: var(--sb-w, 400px);
+  height: 100%;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+
+/* Sidebar header */
+.sb-h {
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+}
+.sb-h-l { display: flex; align-items: center; gap: 8px; }
+.sb-h-mark {
+  width: 20px; height: 20px;
+  background: var(--acc, #0A0A0A);
+  color: #fff;
+  display: grid; place-items: center;
+  border-radius: 4px;
+  font-family: 'Instrument Serif', serif;
+  font-style: italic;
+  font-size: 12px;
+}
+.sb-h-name {
+  font-family: 'Geist Mono', 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(0,0,0,0.75);
+  font-weight: 600;
+}
+.sb-h-step {
+  font-family: 'Geist Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  color: rgba(0,0,0,0.35);
+  margin-left: 4px;
+}
+.sb-h-close {
+  width: 28px; height: 28px;
+  border: 0; background: transparent;
+  color: rgba(0,0,0,0.55);
+  cursor: pointer;
+  border-radius: 8px;
+  display: grid; place-items: center;
+  font-size: 16px;
+}
+.sb-h-close:hover { background: rgba(0,0,0,0.06); }
+
+/* Sidebar content area */
+.sb-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 22px;
+  display: flex; flex-direction: column;
+}
+
+/* Generic onboarding card styles */
+.sb-eyebrow {
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(0,0,0,0.5);
+  margin-bottom: 14px;
+}
+.sb-h1 {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: 36px;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  margin: 0 0 16px;
+  font-weight: 400;
+  text-wrap: balance;
+  color: rgba(0,0,0,0.92);
+}
+.sb-h1 em { font-style: italic; color: var(--acc, #0A0A0A); }
+.sb-h2 {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: 28px;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  margin: 0 0 14px;
+  font-weight: 400;
+  text-wrap: balance;
+  color: rgba(0,0,0,0.92);
+}
+.sb-h2 em { font-style: italic; color: var(--acc, #0A0A0A); }
+.sb-lede {
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(0,0,0,0.65);
+  margin: 0 0 24px;
+  text-wrap: pretty;
+}
+
+.sb-rows {
+  display: flex; flex-direction: column;
+  gap: 14px;
+  padding: 22px 0;
+  border-top: 1px solid rgba(0,0,0,0.06);
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+  margin-bottom: 22px;
+}
+.sb-row {
+  display: flex; gap: 12px; align-items: flex-start;
+}
+.sb-row .k {
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: rgba(0,0,0,0.4);
+  padding-top: 2px;
+}
+.sb-row .t {
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(0,0,0,0.92);
+  letter-spacing: -0.005em;
+}
+.sb-row .d {
+  font-size: 12.5px;
+  color: rgba(0,0,0,0.55);
+  margin-top: 1px;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.sb-actions { display: flex; flex-direction: column; gap: 10px; margin-top: auto; }
+.sb-btn {
+  appearance: none;
+  border: 0;
+  background: #0A0A0A;
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: 100px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  cursor: pointer;
+  width: 100%;
+}
+.sb-btn:hover { background: #2a2a2a; }
+.sb-btn.ghost {
+  background: transparent;
+  color: rgba(0,0,0,0.85);
+  border: 1px solid rgba(0,0,0,0.15);
+}
+.sb-btn.ghost:hover { background: rgba(0,0,0,0.04); }
+.sb-skip {
+  appearance: none;
+  background: none;
+  border: 0;
+  color: rgba(0,0,0,0.45);
+  font-size: 12.5px;
+  cursor: pointer;
+  font-family: inherit;
+  padding: 6px;
+  text-align: center;
+}
+.sb-skip:hover { color: rgba(0,0,0,0.8); }
+
+/* Context pill — used when extension references what it sees */
+.sb-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 6px 8px;
+  border-radius: 100px;
+  background: rgba(var(--acc-rgb, 10, 10, 10), 0.07);
+  border: 1px solid rgba(var(--acc-rgb, 10, 10, 10), 0.18);
+  font-size: 11.5px;
+  color: rgba(0,0,0,0.7);
+  margin-bottom: 16px;
+}
+.sb-pill .pill-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--acc, #0A0A0A);
+  box-shadow: 0 0 8px var(--acc, #0A0A0A);
+}
+.sb-pill .pill-tag {
+  font-family: 'Geist Mono', monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--acc, #0A0A0A);
+  font-weight: 600;
+}
+
+/* Permission rows */
+.sb-perm {
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(0,0,0,0.08);
+  background: #fff;
+  display: flex; gap: 12px; align-items: flex-start;
+  margin-bottom: 10px;
+}
+.sb-perm.on {
+  background: rgba(58, 110, 91, 0.07);
+  border-color: rgba(58, 110, 91, 0.3);
+}
+.sb-perm-ic {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  background: rgba(0,0,0,0.08);
+  color: rgba(0,0,0,0.6);
+  display: grid; place-items: center;
+  flex-shrink: 0;
+  font-size: 18px;
+}
+.sb-perm.on .sb-perm-ic { background: #3A6E5B; color: #fff; }
+.sb-perm-body { flex: 1; }
+.sb-perm-t { font-size: 14px; font-weight: 500; color: rgba(0,0,0,0.92); }
+.sb-perm-d { font-size: 12px; color: rgba(0,0,0,0.55); margin-top: 2px; text-wrap: pretty; }
+.sb-perm-allow {
+  appearance: none;
+  border: 1px solid rgba(0,0,0,0.2);
+  background: transparent;
+  color: rgba(0,0,0,0.85);
+  padding: 6px 12px;
+  border-radius: 100px;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+}
+.sb-perm.on .sb-perm-allow {
+  background: #3A6E5B; color: #fff; border-color: transparent;
+}
+
+/* === Install toast — points at the extension icon === */
+.install-toast {
+  position: absolute;
+  top: 92px;
+  right: 24px;
+  width: 300px;
+  background: var(--sb-bg, #FAFAFA);
+  color: rgba(0,0,0,0.92);
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow:
+    0 20px 50px rgba(0,0,0,0.4),
+    0 0 0 1px rgba(0,0,0,0.06);
+  z-index: 20;
+  animation: toast-rise 600ms cubic-bezier(.16,1,.3,1);
+}
+.install-toast::before {
+  content: '';
+  position: absolute;
+  top: -8px; right: 28px;
+  width: 16px; height: 16px;
+  background: var(--sb-bg, #FAFAFA);
+  transform: rotate(45deg);
+}
+@keyframes toast-rise {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.install-toast-h {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 10px;
+}
+.install-toast-mark {
+  width: 20px; height: 20px;
+  background: var(--acc, #0A0A0A); color: #fff;
+  border-radius: 4px;
+  display: grid; place-items: center;
+  font-family: 'Instrument Serif', serif;
+  font-style: italic;
+  font-size: 11px;
+}
+.install-toast-tag {
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(0,0,0,0.55);
+}
+.install-toast-h1 {
+  font-family: 'Instrument Serif', serif;
+  font-size: 22px;
+  line-height: 1.1;
+  letter-spacing: -0.005em;
+  margin: 4px 0 8px;
+  text-wrap: balance;
+}
+.install-toast-h1 em { font-style: italic; color: var(--acc, #0A0A0A); }
+.install-toast p {
+  font-size: 13px;
+  line-height: 1.45;
+  color: rgba(0,0,0,0.65);
+  margin: 0 0 14px;
+}
+.install-toast-acts { display: flex; gap: 8px; }
+.install-toast-acts .sb-btn { padding: 8px 14px; font-size: 13px; flex: 1; }
+.install-toast-acts .sb-btn.ghost { background: transparent; border: 1px solid rgba(0,0,0,0.15); }
+
+/* === Demo controls (bottom floating pill) === */
+.demo-ctrl {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 100px;
+  background: rgba(20, 20, 22, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+  z-index: 200;
+  font-family: 'Geist Mono', monospace;
+}
+.demo-ctrl button {
+  appearance: none; border: 0; cursor: pointer;
+  background: transparent;
+  color: rgba(255,255,255,0.85);
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 14px;
+  font-family: inherit;
+}
+.demo-ctrl button:hover { background: rgba(255,255,255,0.12); }
+.demo-ctrl button[disabled] { opacity: 0.3; cursor: default; }
+.demo-ctrl .count {
+  font-family: 'Geist Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: rgba(255,255,255,0.7);
+  padding: 0 12px;
+  min-width: 60px;
+  text-align: center;
+}
+.demo-ctrl .sep {
+  width: 1px; height: 16px;
+  background: rgba(255,255,255,0.15);
+  margin: 0 2px;
+}
+
+/* "Back to lab" anchor — link to the index */
+.agent-back {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  background: rgba(20, 20, 22, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.85);
+  border-radius: 100px;
+  font-family: 'Geist Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  z-index: 200;
+}
+.agent-back:hover { background: rgba(40, 40, 42, 0.85); border-color: rgba(255,255,255,0.3); }
+
+/* "Expand" pill that goes from sidebar to full-page console */
+.agent-expand {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  background: var(--acc, #0A0A0A);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 100px;
+  font-family: 'Geist Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  z-index: 200;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+.agent-expand:hover { transform: translateY(-1px); }
+
+/* === Card-rise animation === */
+@keyframes card-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Mobile fallback */
+@media (max-width: 800px) {
+  .cw {
+    width: 100vw; height: calc(100vh - 70px);
+    border-radius: 0;
+    max-width: none; max-height: none;
+  }
+  .cw-tab { min-width: 100px; max-width: 140px; font-size: 11px; }
+  .cw-body { flex-direction: column; }
+  .cw-body.sb-open .sb-pane {
+    width: 100%;
+    border-left: 0;
+    border-top: 1px solid rgba(0,0,0,0.08);
+    max-height: 50%;
+  }
+  .sb-inner { width: 100%; }
+  .install-toast { right: 12px; width: calc(100% - 24px); }
+}

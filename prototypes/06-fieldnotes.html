@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Fieldnotes — Your Friday digest</title>
+<link rel="stylesheet" href="../shared/base.css" />
+<style>
+  :root {
+    --bg: #f1ebd9;
+    --paper: #f8f3e0;
+    --paper-2: #e8e0c5;
+    --ink: #1a140d;
+    --ink-2: #2b2418;
+    --muted: #6e655a;
+    --rule: rgba(26, 20, 13, 0.22);
+    --rule-soft: rgba(26, 20, 13, 0.1);
+    --accent: #c12420;       /* signal red */
+    --accent-2: #8e1612;
+    --news: #1a140d;
+    --cream: #f1ebd9;
+    --chip-bg: rgba(26,20,13,0.08);
+    --chip-hover: rgba(26,20,13,0.16);
+    --font-display: "Newsreader", "Source Serif 4", Georgia, serif;
+    --font-serif: "Newsreader", Georgia, serif;
+    --font-sans: "Inter Tight", system-ui, sans-serif;
+  }
+  body { background: var(--bg); color: var(--ink); }
+  #app { min-height: 100vh; }
+
+  /* Top navigation */
+  .nav {
+    display: grid; grid-template-columns: 1fr auto 1fr;
+    align-items: center; padding: 14px 32px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--rule);
+    position: sticky; top: 0; z-index: 50;
+  }
+  .brand { display: flex; gap: 10px; align-items: center; }
+  .brand .mk {
+    width: 22px; height: 22px;
+    background: var(--ink); color: var(--cream);
+    display: grid; place-items: center;
+    font-family: var(--font-display); font-style: italic; font-size: 13px;
+    border-radius: 50%;
+  }
+  .brand .nm { font-family: var(--font-display); font-size: 17px; }
+  .brand .nm em { font-style: italic; }
+
+  .seg {
+    display: flex; gap: 0;
+    background: rgba(26,20,13,0.06);
+    border-radius: 999px;
+    padding: 3px;
+    justify-self: center;
+  }
+  .seg button {
+    padding: 6px 14px;
+    border-radius: 999px;
+    color: var(--muted);
+    font-family: "Inter Tight"; font-size: 12px; font-weight: 500;
+  }
+  .seg button.active { background: var(--cream); color: var(--ink); box-shadow: 0 1px 2px rgba(26,20,13,0.1); }
+
+  .right {
+    justify-self: end;
+    display: flex; align-items: center; gap: 14px;
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.08em; color: var(--muted);
+    text-transform: uppercase;
+  }
+  .av {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--ink));
+    color: var(--cream); display: grid; place-items: center;
+    font-family: var(--font-display); font-style: italic; font-size: 12px;
+  }
+
+  /* ===== SETUP ===== */
+  .setup {
+    max-width: 880px; margin: 0 auto;
+    padding: 56px 32px 96px;
+  }
+  .setup .eyebrow {
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 16px;
+  }
+  .setup h1 {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: clamp(48px, 5.4vw, 72px); line-height: 1;
+    letter-spacing: -0.025em;
+    margin: 0 0 16px;
+    text-wrap: balance;
+  }
+  .setup h1 em { font-style: italic; color: var(--accent); }
+  .setup p.lede {
+    font-family: var(--font-serif); font-size: 19px; line-height: 1.55;
+    color: var(--ink-2); margin: 0 0 40px;
+    max-width: 640px;
+    text-wrap: pretty;
+  }
+
+  .conn-list {
+    border-top: 1px solid var(--rule);
+  }
+  .conn {
+    display: grid; grid-template-columns: 44px 1fr auto;
+    gap: 18px; align-items: center;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .conn .ic {
+    width: 44px; height: 44px;
+    background: var(--ink); color: var(--cream);
+    display: grid; place-items: center;
+    border-radius: 4px;
+    font-family: var(--font-display); font-style: italic; font-size: 22px;
+  }
+  .conn.gmail .ic { background: #d83228; }
+  .conn.slack .ic { background: #4a154b; }
+  .conn.cal .ic { background: #2c4ec1; }
+  .conn h3 {
+    font-family: var(--font-display); font-size: 22px; font-weight: 400;
+    margin: 0 0 4px; letter-spacing: -0.01em;
+  }
+  .conn .sub {
+    font-family: var(--font-serif); font-size: 14px; color: var(--muted);
+    margin: 0; font-style: italic;
+  }
+  .conn .btn {
+    padding: 10px 18px;
+    font-family: "Inter Tight"; font-size: 13px; font-weight: 500;
+    background: var(--ink); color: var(--cream);
+    border-radius: 4px;
+  }
+  .conn .btn.connected {
+    background: var(--paper); color: var(--ink);
+    border: 1px solid var(--rule);
+  }
+  .conn .btn.connected::before {
+    content: "✓ "; color: var(--accent);
+  }
+
+  .setup .next {
+    margin-top: 36px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .setup .next .meta {
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .setup .next button {
+    padding: 14px 22px;
+    background: var(--accent); color: var(--cream);
+    font-family: "Inter Tight"; font-size: 14px; font-weight: 500;
+    border-radius: 4px;
+    display: inline-flex; align-items: center; gap: 10px;
+  }
+  .setup .next button:hover { background: var(--accent-2); }
+  .setup .next button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .setup .next button .ar { transition: transform 0.2s; }
+  .setup .next button:hover .ar { transform: translateX(3px); }
+
+  .setup .promise {
+    margin-top: 56px;
+    padding: 24px;
+    background: var(--paper);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 4px 4px 0;
+  }
+  .setup .promise h4 {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--accent); margin: 0 0 8px;
+  }
+  .setup .promise p {
+    font-family: var(--font-serif); font-size: 15px; line-height: 1.55;
+    color: var(--ink-2); margin: 0;
+  }
+
+  /* ===== EMAIL — MASTHEAD ===== */
+  .digest-frame {
+    background: var(--paper);
+    max-width: 720px;
+    margin: 24px auto 96px;
+    border: 1px solid var(--rule);
+    box-shadow: 0 1px 4px rgba(26,20,13,0.06);
+  }
+  .digest-mast {
+    padding: 32px 40px 28px;
+    border-bottom: 4px double var(--ink);
+    text-align: center;
+  }
+  .digest-mast .top {
+    display: flex; justify-content: space-between;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 18px;
+  }
+  .digest-mast h1 {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: 56px; letter-spacing: -0.02em;
+    line-height: 0.95;
+    margin: 0 0 8px;
+  }
+  .digest-mast h1 em { font-style: italic; }
+  .digest-mast .sub {
+    font-family: var(--font-serif); font-style: italic;
+    font-size: 16px; color: var(--muted);
+    margin: 0;
+  }
+
+  .digest-body {
+    padding: 28px 40px 40px;
+  }
+  .digest-hello {
+    font-family: var(--font-serif); font-size: 18px; line-height: 1.6;
+    color: var(--ink); margin: 0 0 28px;
+    text-wrap: pretty;
+  }
+  .digest-hello b { font-style: italic; font-weight: 400; }
+
+  .digest-toc {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 4px 24px;
+    padding: 16px 18px;
+    background: var(--paper-2);
+    border-radius: 2px;
+    margin-bottom: 32px;
+  }
+  .digest-toc .item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 5px 0;
+    font-family: var(--font-serif); font-size: 14px;
+    cursor: pointer;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .digest-toc .item:hover { color: var(--accent); }
+  .digest-toc .item .leader {
+    flex: 1; margin: 0 8px; border-bottom: 1px dotted var(--muted);
+    transform: translateY(-2px);
+  }
+  .digest-toc .item .ct {
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    color: var(--muted);
+  }
+
+  .sect {
+    margin-bottom: 36px;
+    padding-top: 24px;
+    border-top: 1px solid var(--rule);
+  }
+  .sect:first-of-type { border-top: 0; padding-top: 0; }
+  .sect .num {
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 10px;
+  }
+  .sect h2 {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: 34px; line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin: 0 0 14px;
+    text-wrap: balance;
+  }
+  .sect h2 em { font-style: italic; color: var(--accent); }
+  .sect .intro {
+    font-family: var(--font-serif); font-size: 16px; line-height: 1.6;
+    color: var(--ink-2); margin: 0 0 18px;
+    text-wrap: pretty;
+  }
+
+  .finding {
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+  .finding:last-child { border-bottom: 0; }
+  .finding p {
+    font-family: var(--font-serif); font-size: 16px; line-height: 1.55;
+    margin: 0 0 6px;
+    color: var(--ink);
+    text-wrap: pretty;
+  }
+  .finding p em { font-style: italic; }
+  .finding .why {
+    font-family: var(--font-serif); font-size: 14px; line-height: 1.55;
+    color: var(--muted); font-style: italic;
+    margin: 0;
+  }
+  .finding .src {
+    margin-top: 8px;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted);
+    display: flex; gap: 10px; align-items: center;
+  }
+  .finding .src a {
+    color: var(--accent);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .finding .src a:hover { text-decoration: underline; }
+
+  .pull {
+    margin: 20px -20px;
+    padding: 18px 28px 14px;
+    border-top: 2px solid var(--ink);
+    border-bottom: 2px solid var(--ink);
+    background: var(--paper);
+  }
+  .pull p {
+    font-family: var(--font-display); font-style: italic;
+    font-size: 22px; line-height: 1.3;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .pull .att {
+    margin-top: 8px;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .digest-foot {
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 4px double var(--ink);
+    text-align: center;
+    font-family: var(--font-serif); font-style: italic;
+    font-size: 14px; color: var(--muted);
+  }
+  .digest-foot .actions {
+    margin-top: 14px;
+    display: flex; gap: 12px; justify-content: center;
+  }
+  .digest-foot .actions a {
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--ink); text-decoration: underline;
+    cursor: pointer;
+    font-style: normal;
+  }
+
+  /* ===== DRILL ===== */
+  .drill {
+    max-width: 880px; margin: 24px auto 96px;
+    padding: 32px 40px;
+  }
+  .drill .breadcrumb {
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 18px;
+    display: flex; gap: 10px;
+  }
+  .drill .breadcrumb a {
+    color: var(--muted); cursor: pointer; text-decoration: none;
+  }
+  .drill .breadcrumb a:hover { color: var(--ink); }
+  .drill h1 {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: clamp(36px, 4vw, 52px);
+    line-height: 1.05; letter-spacing: -0.02em;
+    margin: 0 0 14px; max-width: 700px;
+    text-wrap: balance;
+  }
+  .drill h1 em { font-style: italic; color: var(--accent); }
+  .drill .stand {
+    font-family: var(--font-serif); font-size: 18px; line-height: 1.55;
+    color: var(--ink-2); margin: 0 0 36px; max-width: 620px;
+    padding-left: 16px; border-left: 2px solid var(--accent);
+    text-wrap: pretty;
+  }
+
+  .ev-card {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 20px 24px;
+    margin-bottom: 12px;
+  }
+  .ev-card .em {
+    display: flex; justify-content: space-between;
+    margin-bottom: 10px;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .ev-card .em .src { color: var(--ink); font-weight: 500; }
+  .ev-card blockquote {
+    margin: 0;
+    font-family: var(--font-serif); font-size: 16px;
+    line-height: 1.55; color: var(--ink);
+    border-left: 2px solid var(--accent);
+    padding-left: 14px;
+  }
+  .ev-card .ctx {
+    margin-top: 12px;
+    font-family: var(--font-serif); font-size: 14px;
+    line-height: 1.55; color: var(--muted);
+    font-style: italic;
+  }
+
+  /* ===== TUNING ===== */
+  .tune {
+    max-width: 1080px; margin: 24px auto 96px;
+    padding: 32px 40px;
+  }
+  .tune-head {
+    display: grid; grid-template-columns: 1.4fr 1fr; gap: 56px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 36px;
+  }
+  .tune-head h1 {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: clamp(40px, 4.4vw, 56px);
+    line-height: 1.02; letter-spacing: -0.025em;
+    margin: 0 0 12px;
+    text-wrap: balance;
+  }
+  .tune-head h1 em { font-style: italic; color: var(--accent); }
+  .tune-head p {
+    font-family: var(--font-serif); font-size: 16px; line-height: 1.55;
+    color: var(--ink-2); margin: 0; max-width: 580px;
+    text-wrap: pretty;
+  }
+  .tune-stats {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 18px;
+    align-self: start;
+  }
+  .tune-stats .stat {
+    background: var(--paper); border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 14px 16px;
+  }
+  .tune-stats .stat .v {
+    font-family: var(--font-display); font-size: 30px;
+    letter-spacing: -0.01em;
+    display: block; color: var(--ink);
+  }
+  .tune-stats .stat .v em { color: var(--accent); font-style: italic; }
+  .tune-stats .stat .k {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .tune-list {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .tune-row {
+    display: grid;
+    grid-template-columns: 80px 1.6fr 1fr 200px;
+    gap: 20px; align-items: center;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .tune-row:last-child { border-bottom: 0; }
+  .tune-row.h {
+    background: var(--paper-2);
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .tune-row .wk {
+    font-family: var(--font-display); font-style: italic;
+    font-size: 18px; color: var(--accent);
+  }
+  .tune-row .ttl {
+    font-family: var(--font-display); font-size: 17px; font-weight: 400;
+    line-height: 1.3; margin: 0 0 4px;
+  }
+  .tune-row .sect-tag {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .tune-row .body {
+    font-family: var(--font-serif); font-size: 13px; line-height: 1.5;
+    color: var(--ink-2); margin: 0;
+    text-wrap: pretty;
+  }
+  .tune-row .marks {
+    display: flex; gap: 6px;
+  }
+  .tune-row .mark-btn {
+    padding: 6px 10px;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    background: rgba(26,20,13,0.06);
+    border-radius: 999px;
+    color: var(--ink-2);
+  }
+  .tune-row .mark-btn:hover { background: rgba(26,20,13,0.12); }
+  .tune-row .mark-btn.useful.on { background: #3a764d; color: #fff; }
+  .tune-row .mark-btn.notes.on { background: var(--accent); color: #fff; }
+  .tune-row .mark-btn.no.on { background: var(--ink); color: var(--cream); }
+
+  @media (max-width: 760px) {
+    .digest-mast h1 { font-size: 42px; }
+    .digest-mast { padding: 24px 22px 18px; }
+    .digest-body { padding: 22px; }
+    .digest-toc { grid-template-columns: 1fr; }
+    .tune-row { grid-template-columns: 60px 1fr; gap: 12px; }
+    .tune-row .body, .tune-row .marks { display: none; }
+    .nav { grid-template-columns: 1fr auto; }
+    .seg { display: none; }
+    .tune-head { grid-template-columns: 1fr; }
+  }
+</style>
+<link rel="stylesheet" href="../shared/agent-frame.css" />
+</head>
+<body
+  data-agent-name="Fieldnotes"
+  data-agent-mark="F"
+  data-host-tab="Inbox — Maya"
+  data-host-url="mail.google.com/u/0/#inbox/fieldnotes-w20"
+  data-accent="#c12420"
+  data-sb-bg="#F8F3E0">
+<div id="app"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+// ====== FIXTURE ======
+const FINDINGS = {
+  commitments: [
+    {
+      id: "c1",
+      lead: 'You told Hadley you\'d "have a real EU answer for him by next week." That was three weeks ago.',
+      why: "Brought up in his Apr 30 email, your reply Apr 30, no follow-up since.",
+      evidence: [
+        { src: "Gmail · To: Hadley Lin", when: "Apr 30, 2026", quote: "Hadley, give me a week. I'll have a real EU answer for you by next Friday at the latest." },
+        { src: "Gmail · From: Hadley Lin", when: "May 16, 2026", quote: "Bumping. Want to make sure I haven't lost the thread on EU." },
+      ],
+      ctx: "You drafted a reply on May 16 and never sent it. The draft is in your inbox.",
+    },
+    {
+      id: "c2",
+      lead: 'You committed to "have the agent-platform pricing on the board\'s desk by May 15." It is May 22.',
+      why: "Slack #leadership Apr 16, internal pricing-doc has not been opened since May 8.",
+      evidence: [
+        { src: "Slack #leadership", when: "Apr 16, 2026", quote: "I'll have v1 of agent-platform pricing on the board's desk by May 15." },
+        { src: "Notion doc · 'Agent Platform Pricing v0.4'", when: "Last edited May 8, 2026", quote: "(11 sections still placeholdered)" },
+      ],
+      ctx: "No follow-up on the timeline. No mention of it in either of the two staff meetings since.",
+    },
+    {
+      id: "c3",
+      lead: 'You promised Sam a "decision on the tier consolidation by end of week" — said twice, two weeks running.',
+      why: "May 8 and May 15 1:1 notes. No decision recorded.",
+      evidence: [],
+    },
+  ],
+  contradictions: [
+    {
+      id: "x1",
+      lead: 'On Monday you told the team: <em>"we\'re not slowing down EU."</em> On Wednesday you told the board: <em>"EU is paused until Q3."</em>',
+      why: "Two days, two audiences, opposite positions. The team has not heard the Wednesday version.",
+      evidence: [
+        { src: "Slack #all-hands", when: "Mon May 18, 2026", quote: "I want to be clear: we are not slowing down EU. We're sharpening it." },
+        { src: "Board prep memo · Section 3", when: "Wed May 20, 2026", quote: "Recommend pausing EU expansion until Q3 to focus headcount on the enterprise tier." },
+      ],
+      ctx: "Both positions are defensible. The contradiction is that the team is operating under the Monday version while the board is operating under the Wednesday version.",
+    },
+    {
+      id: "x2",
+      lead: 'You told Priya you\'d "fight for the SDR backfill in budget." Then in the actual budget review you didn\'t mention it.',
+      why: "Email to Priya May 11, finance review transcript May 14.",
+      evidence: [],
+    },
+  ],
+  avoiding: [
+    {
+      id: "a1",
+      lead: 'The "Sam title" conversation has been on your list for nine weeks. Sam has now mentioned a recruiter call to two people on your team.',
+      why: "Pattern detection across Slack DMs to other execs.",
+      evidence: [
+        { src: "Slack DM (Sam → Priya)", when: "May 14, 2026", quote: "Off-topic: I'm taking a call with the BR Partners recruiter next week. Just to listen. nothing serious yet." },
+      ],
+      ctx: "Sam usually closes these loops with you within 48 hours. He hasn't this time.",
+    },
+    {
+      id: "a2",
+      lead: 'You\'ve drafted three versions of the "talk to Kenji about staying" email and sent none.',
+      why: "Drafts in Gmail dated Apr 28, May 6, May 18. None sent.",
+      evidence: [],
+    },
+  ],
+  themes: [
+    {
+      id: "t1",
+      lead: 'You used the phrase "I just need to think about it" <em>seven</em> times this week, across four different decisions.',
+      why: "Up from 2 last week, 3 the week before. Two of these are decisions that were also flagged on last month's tuning page.",
+      evidence: [],
+    },
+    {
+      id: "t2",
+      lead: 'You have mentioned <em>fundraising</em> in 14 conversations this week. You have not opened the deck in 11 days.',
+      why: "Calendar tag + Notion telemetry. Last 10 weeks: average 4 mentions/wk. This week: 14.",
+      evidence: [],
+    },
+    {
+      id: "t3",
+      lead: 'Your shortest meetings this week were all with Priya. Your longest were all about Priya.',
+      why: "Calendar duration analysis.",
+      evidence: [],
+    },
+  ],
+};
+
+const SECTIONS = [
+  { id: "commitments", n: "01", title: "Commitments — what you said you'd do, and to whom", intro: "Six promises you made out loud this week or last. Three are unfinished. None have been openly retracted.", entries: FINDINGS.commitments },
+  { id: "contradictions", n: "02", title: "Contradictions — where you said two different things", intro: "Two places you took opposite positions in different rooms. We list both and let you decide which one is the real one.", entries: FINDINGS.contradictions },
+  { id: "avoiding", n: "03", title: "Decisions you're avoiding", intro: "Two decisions that have been on your list for more than four weeks. The shape of avoidance is consistent: drafts, no sends; mentions, no calendar holds.", entries: FINDINGS.avoiding },
+  { id: "themes", n: "04", title: "Themes you may not have noticed", intro: "Patterns in the language and rhythm of your week. Quieter than the above. Sometimes the most useful section.", entries: FINDINGS.themes },
+];
+
+const TUNE_ROWS = [
+  { wk: "w20", section: "01 · Commitments", title: "The Hadley EU promise", body: "Flagged that you'd let a customer commitment slip three weeks without a reply.", state: "useful" },
+  { wk: "w20", section: "02 · Contradictions", title: "EU posture mismatch (team vs. board)", body: "Two different stories told in three days to two audiences.", state: "useful" },
+  { wk: "w20", section: "03 · Avoiding", title: "The Sam title conversation", body: "9 weeks on your list. Sam has mentioned a recruiter.", state: "useful" },
+  { wk: "w20", section: "04 · Themes", title: "'I just need to think about it' — 7 uses", body: "Across four different decisions this week.", state: "notes" },
+  { wk: "w19", section: "01 · Commitments", title: "The Tuesday investor follow-up", body: "Promised intro by Friday, sent it Monday.", state: "no" },
+  { wk: "w19", section: "02 · Contradictions", title: "Forecasting cadence (with Sam)", body: "You agreed monthly, then ran weekly anyway.", state: "useful" },
+  { wk: "w19", section: "03 · Avoiding", title: "The talent letter to Kenji", body: "Drafted twice, sent zero.", state: null },
+  { wk: "w19", section: "04 · Themes", title: "Mentions of 'enterprise' — up 60% w/w", body: "Even when you weren't talking about enterprise.", state: "notes" },
+  { wk: "w18", section: "01 · Commitments", title: "The 'next-Friday' EU answer", body: "Same promise, three weeks running.", state: "useful" },
+];
+
+// ============ APP ============
+function App() {
+  const [view, setView] = useState("digest"); // setup | digest | drill | tune
+  const [drillId, setDrillId] = useState(null);
+
+  return (
+    <>
+      <header className="nav">
+        <div className="brand">
+          <div className="mk">F</div>
+          <div className="nm"><em>Fieldnotes</em></div>
+        </div>
+        <div className="seg">
+          <button className={view==="setup"?"active":""} onClick={() => setView("setup")}>Setup</button>
+          <button className={view==="digest"?"active":""} onClick={() => setView("digest")}>This Friday</button>
+          <button className={view==="tune"?"active":""} onClick={() => setView("tune")}>Tuning</button>
+        </div>
+        <div className="right">
+          <span>Issue №12 · w20 2026</span>
+          <div className="av">M</div>
+        </div>
+      </header>
+
+      {view === "setup" && <Setup go={() => setView("digest")} />}
+      {view === "digest" && <Digest onDrill={(id) => { setDrillId(id); setView("drill"); }} />}
+      {view === "drill" && <Drill id={drillId} back={() => setView("digest")} />}
+      {view === "tune" && <Tune />}
+    </>
+  );
+}
+
+// ====== SETUP ======
+function Setup({ go }) {
+  const [conns, setConns] = useState({ gmail: true, slack: true, cal: false });
+  const enough = Object.values(conns).filter(Boolean).length >= 2;
+  const toggle = (k) => setConns({ ...conns, [k]: !conns[k] });
+  return (
+    <main className="setup" data-screen-label="01 Setup">
+      <div className="eyebrow">Setup · Under two minutes</div>
+      <h1>Connect three sources. The first <em>Fieldnotes</em> lands this Friday.</h1>
+      <p className="lede">We read your outbound only — what you wrote, what you said, what you committed to. Nothing leaves your account. We re-read each week and compose the digest.</p>
+
+      <div className="conn-list">
+        <div className={`conn gmail ${conns.gmail ? "connected" : ""}`}>
+          <div className="ic">G</div>
+          <div>
+            <h3>Gmail</h3>
+            <p className="sub">Outbound only. Sent items, drafts, replies. Never inbox.</p>
+          </div>
+          <button className={`btn ${conns.gmail ? "connected" : ""}`} onClick={() => toggle("gmail")}>
+            {conns.gmail ? "Connected" : "Connect"}
+          </button>
+        </div>
+        <div className={`conn slack ${conns.slack ? "connected" : ""}`}>
+          <div className="ic">#</div>
+          <div>
+            <h3>Slack</h3>
+            <p className="sub">Channels you choose. Default: #leadership, #all-hands, DMs you opt in.</p>
+          </div>
+          <button className={`btn ${conns.slack ? "connected" : ""}`} onClick={() => toggle("slack")}>
+            {conns.slack ? "Connected" : "Connect"}
+          </button>
+        </div>
+        <div className={`conn cal ${conns.cal ? "connected" : ""}`}>
+          <div className="ic">C</div>
+          <div>
+            <h3>Calendar</h3>
+            <p className="sub">Meeting attendance, titles, duration. We don't read meeting notes.</p>
+          </div>
+          <button className={`btn ${conns.cal ? "connected" : ""}`} onClick={() => toggle("cal")}>
+            {conns.cal ? "Connected" : "Connect"}
+          </button>
+        </div>
+      </div>
+
+      <div className="next">
+        <div className="meta">{enough ? "Looks good. We'll deliver Friday at 8am your time." : "Connect at least two."}</div>
+        <button disabled={!enough} onClick={go}>See a sample digest <span className="ar">→</span></button>
+      </div>
+
+      <div className="promise">
+        <h4>The promise</h4>
+        <p>You can read it in under five minutes. Every claim has a quote behind it. If a finding is wrong, you tell us once and we don't make that mistake again.</p>
+      </div>
+    </main>
+  );
+}
+
+// ====== DIGEST ======
+function Digest({ onDrill }) {
+  return (
+    <article className="digest-frame" data-screen-label="02 Friday digest">
+      <header className="digest-mast">
+        <div className="top">
+          <span>Volume I · Issue №12</span>
+          <span>Friday, May 22, 2026</span>
+          <span>For Maya Okafor</span>
+        </div>
+        <h1><em>Field</em>notes</h1>
+        <p className="sub">A weekly reading of what you wrote, what you said you'd do, and where the two came apart.</p>
+      </header>
+
+      <div className="digest-body">
+        <p className="digest-hello">
+          Maya — twelve weeks in. This was the week you said the word <b><em>"enterprise"</em></b> more than any week in our record. It was also the quietest week of staff-eng 1:1s since February. Both feel related.
+        </p>
+
+        <nav className="digest-toc">
+          {SECTIONS.map(s => (
+            <a key={s.id} className="item" href={`#${s.id}`}>
+              <span>{s.n}. {s.title.split(" — ")[0]}</span>
+              <span className="leader"></span>
+              <span className="ct">{s.entries.length}</span>
+            </a>
+          ))}
+        </nav>
+
+        {SECTIONS.map((s, sidx) => (
+          <section className="sect" id={s.id} key={s.id}>
+            <div className="num">{s.n}</div>
+            <h2 dangerouslySetInnerHTML={{__html: s.title.replace(/ — /, ' — <em>').replace(/$/, '</em>')}} />
+            <p className="intro">{s.intro}</p>
+            {s.entries.map((e, idx) => (
+              <div className="finding" key={e.id}>
+                <p dangerouslySetInnerHTML={{__html: e.lead}} />
+                <p className="why">{e.why}</p>
+                <div className="src">
+                  <span>·</span>
+                  {e.evidence.length > 0 ? (
+                    <a onClick={() => onDrill(e.id)}>Read the {e.evidence.length} source{e.evidence.length === 1 ? "" : "s"} →</a>
+                  ) : (
+                    <span>Detected from calendar + slack patterns</span>
+                  )}
+                </div>
+              </div>
+            ))}
+            {sidx === 1 && (
+              <div className="pull">
+                <p>"Two positions are defensible. The contradiction is that the team is operating under one and the board is operating under the other."</p>
+                <div className="att">— pattern flag, this week</div>
+              </div>
+            )}
+          </section>
+        ))}
+
+        <footer className="digest-foot">
+          Read in about four minutes. Eight findings, six sources.
+          <div className="actions">
+            <a>Forward to chief of staff</a>
+            <a>Mark all useful</a>
+            <a onClick={() => document.querySelector('.seg button:nth-child(3)')?.click()}>Open tuning →</a>
+          </div>
+        </footer>
+      </div>
+    </article>
+  );
+}
+
+// ====== DRILL ======
+function Drill({ id, back }) {
+  // find finding by id
+  let f, sectionId;
+  for (const s of SECTIONS) {
+    const m = s.entries.find(x => x.id === id);
+    if (m) { f = m; sectionId = s.id; break; }
+  }
+  if (!f) f = SECTIONS[0].entries[0];
+
+  return (
+    <main className="drill" data-screen-label={`03 Drill · ${f.id}`}>
+      <nav className="breadcrumb">
+        <a onClick={back}>Friday Digest</a>
+        <span>›</span>
+        <span>Drill-down</span>
+      </nav>
+      <h1 dangerouslySetInnerHTML={{__html: f.lead}} />
+      <p className="stand">{f.why}</p>
+
+      <div style={{fontFamily:"Geist Mono, monospace", fontSize: 11, letterSpacing:"0.14em", textTransform:"uppercase", color:"var(--muted)", marginBottom: 14}}>{f.evidence.length} source{f.evidence.length === 1 ? "" : "s"}</div>
+      {f.evidence.map((e, i) => (
+        <div className="ev-card" key={i}>
+          <div className="em">
+            <span className="src">{e.src}</span>
+            <span>{e.when}</span>
+          </div>
+          <blockquote>"{e.quote}"</blockquote>
+        </div>
+      ))}
+
+      {f.ctx && (
+        <div style={{marginTop: 24, padding: "16px 20px", background: "var(--paper)", borderLeft: "2px solid var(--accent)", borderRadius: "0 4px 4px 0"}}>
+          <div style={{fontFamily:"Geist Mono, monospace", fontSize: 10, letterSpacing:"0.14em", textTransform:"uppercase", color: "var(--accent)", marginBottom: 6}}>One more thing</div>
+          <p style={{fontFamily:"var(--font-serif)", fontSize: 15, lineHeight: 1.55, margin: 0, color: "var(--ink-2)", textWrap: "pretty"}}>{f.ctx}</p>
+        </div>
+      )}
+
+      <div style={{marginTop: 36, paddingTop: 24, borderTop: "1px solid var(--rule)", display: "flex", gap: 10, alignItems: "center"}}>
+        <span style={{fontFamily:"Geist Mono, monospace", fontSize: 11, letterSpacing:"0.12em", textTransform:"uppercase", color:"var(--muted)"}}>Was this useful?</span>
+        <button style={{padding:"6px 14px", border:"1px solid var(--rule)", borderRadius:999, fontFamily:"Geist Mono, monospace", fontSize: 11, letterSpacing:"0.1em", textTransform:"uppercase"}}>Yes</button>
+        <button style={{padding:"6px 14px", border:"1px solid var(--rule)", borderRadius:999, fontFamily:"Geist Mono, monospace", fontSize: 11, letterSpacing:"0.1em", textTransform:"uppercase"}}>Sort of</button>
+        <button style={{padding:"6px 14px", border:"1px solid var(--rule)", borderRadius:999, fontFamily:"Geist Mono, monospace", fontSize: 11, letterSpacing:"0.1em", textTransform:"uppercase"}}>Not useful</button>
+      </div>
+    </main>
+  );
+}
+
+// ====== TUNE ======
+function Tune() {
+  const [states, setStates] = useState(() => Object.fromEntries(TUNE_ROWS.map((r,i)=>[i, r.state])));
+  const set = (i, v) => setStates(s => ({...s, [i]: s[i] === v ? null : v}));
+  const useful = Object.values(states).filter(s => s === "useful").length;
+  const notes = Object.values(states).filter(s => s === "notes").length;
+  const no = Object.values(states).filter(s => s === "no").length;
+  return (
+    <main className="tune" data-screen-label="04 Tuning">
+      <header className="tune-head">
+        <div>
+          <div style={{fontFamily:"Geist Mono, monospace", fontSize: 11, letterSpacing:"0.14em", textTransform:"uppercase", color:"var(--accent)", marginBottom: 14}}>Monthly tuning · last 4 weeks</div>
+          <h1>Tell us what landed and what was <em>noise</em>.</h1>
+          <p>Once a month, mark each finding as useful, take-it-or-leave-it, or off-base. We use this to sharpen what you see — not just to score ourselves. You can tune mid-stream too.</p>
+        </div>
+        <div className="tune-stats">
+          <div className="stat"><span className="v"><em>{useful}</em></span><span className="k">Useful</span></div>
+          <div className="stat"><span className="v">{notes}</span><span className="k">Take-it-or-leave</span></div>
+          <div className="stat"><span className="v">{no}</span><span className="k">Off-base</span></div>
+        </div>
+      </header>
+
+      <div className="tune-list">
+        <div className="tune-row h">
+          <div>Wk</div>
+          <div>Finding</div>
+          <div>What we said</div>
+          <div>Your read</div>
+        </div>
+        {TUNE_ROWS.map((r, i) => (
+          <div className="tune-row" key={i}>
+            <div className="wk">{r.wk}</div>
+            <div>
+              <h4 className="ttl">{r.title}</h4>
+              <div className="sect-tag">{r.section}</div>
+            </div>
+            <p className="body">{r.body}</p>
+            <div className="marks">
+              <button className={`mark-btn useful ${states[i] === "useful" ? "on" : ""}`} onClick={() => set(i, "useful")}>Useful</button>
+              <button className={`mark-btn notes ${states[i] === "notes" ? "on" : ""}`} onClick={() => set(i, "notes")}>Notes</button>
+              <button className={`mark-btn no ${states[i] === "no" ? "on" : ""}`} onClick={() => set(i, "no")}>Off</button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div style={{marginTop: 36, padding: "20px 24px", background: "var(--paper)", borderLeft: "3px solid var(--accent)", borderRadius: "0 4px 4px 0"}}>
+        <div style={{fontFamily:"Geist Mono, monospace", fontSize: 10, letterSpacing:"0.14em", textTransform:"uppercase", color: "var(--accent)", marginBottom: 6}}>What we'll do</div>
+        <p style={{fontFamily:"var(--font-serif)", fontSize: 15, lineHeight: 1.6, margin: 0, color: "var(--ink-2)", textWrap: "pretty"}}>
+          We re-weight the model from your scoring within a week. Findings marked "off" are not just suppressed — we look for the false-positive pattern and retire it from the rubric.
+        </p>
+      </div>
+    </main>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("app")).render(<App />);
+</script>
+<template id="agent-onboarding">
+<section data-step="welcome">
+  <div class="sb-eyebrow">Fieldnotes · New install</div>
+  <h1 class="sb-h1">A weekly reading of what you <em>said</em> you'd do.</h1>
+  <p class="sb-lede">Every Friday, Fieldnotes reads your week — email, Slack, calendar — and writes a one-page editorial.</p>
+  <div class="sb-rows">
+    <div class="sb-row"><span class="k">01</span><div><div class="t">Connect three sources</div><div class="d">Gmail, Slack, Calendar. Under two minutes.</div></div></div>
+    <div class="sb-row"><span class="k">02</span><div><div class="t">Friday email</div><div class="d">One page, four sections, conversational prose.</div></div></div>
+    <div class="sb-row"><span class="k">03</span><div><div class="t">Tunable</div><div class="d">Monthly: mark findings useful or not. We re-weight.</div></div></div>
+  </div>
+  <div class="sb-actions" style="">
+    <button class="sb-btn" data-next>Connect sources</button>
+    <button class="sb-skip" data-next>Skip onboarding</button>
+  </div>
+</section>
+<section data-step="perms">
+  <div class="sb-eyebrow">Permissions</div>
+  <h2 class="sb-h2">Two <em>permissions</em> and we're off.</h2>
+  <p class="sb-lede">Granular by surface. Revoke any time.</p>
+  <div class="sb-perm">
+    <div class="sb-perm-ic">⊙</div>
+    <div class="sb-perm-body"><div class="sb-perm-t">Gmail · outbound</div><div class="sb-perm-d">What you wrote. Never your inbox.</div></div>
+    <button class="sb-perm-allow" data-perm-allow>Allow</button>
+  </div>
+  <div class="sb-perm">
+    <div class="sb-perm-ic">⊙</div>
+    <div class="sb-perm-body"><div class="sb-perm-t">Slack channels</div><div class="sb-perm-d">Channels you choose. Default: #leadership and your DMs.</div></div>
+    <button class="sb-perm-allow" data-perm-allow>Allow</button>
+  </div>
+  <div class="sb-actions" style="margin-top: 28px;">
+    <button class="sb-btn" data-next>Continue</button>
+    <button class="sb-skip" data-back>Back</button>
+  </div>
+</section>
+<section data-step="live">
+  <div class="sb-eyebrow">✓ Set up</div>
+  <h1 class="sb-h2">Your first <em>Fieldnotes</em> drops Friday at 8am.</h1>
+  <p class="sb-lede">Open the digest in your inbox. Click any finding to drill into the evidence.</p>
+  
+  <div class="sb-actions" style="margin-top: 32px;">
+    <button class="sb-btn" data-next>Open digest</button>
+    <button class="sb-skip" data-restart>Restart</button>
+  </div>
+</section>
+</template>
+<script src="../shared/host-pages.js"></script>
+<script src="../shared/agent-frame.js"></script>
+</body>
+</html>

@@ -1,0 +1,1059 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Tesserae — Deck context inheritance</title>
+<link rel="stylesheet" href="../shared/base.css" />
+<style>
+  :root {
+    --bg: #f3eada;
+    --paper: #fbf5e4;
+    --paper-2: #ede2ca;
+    --ink: #2a1810;
+    --ink-2: #3e2516;
+    --muted: #82705c;
+    --rule: rgba(42,24,16,0.14);
+    --rule-soft: rgba(42,24,16,0.07);
+    --accent: #c2532d;   /* terracotta */
+    --accent-2: #9f3f1f;
+    --indigo: #2a2e6e;   /* deep indigo for inherited markers */
+    --indigo-soft: #e6e2f3;
+    --chip-bg: rgba(42,24,16,0.08);
+    --chip-hover: rgba(42,24,16,0.16);
+    --font-display: "Newsreader", Georgia, serif;
+    --font-serif: "Newsreader", Georgia, serif;
+    --font-sans: "Inter Tight", system-ui, sans-serif;
+  }
+  body { background: #e8dec8; color: var(--ink); overflow: hidden; }
+  #app { height: 100vh; overflow: hidden; }
+
+  /* ===== top toolbar ===== */
+  .tt {
+    height: 52px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--rule);
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+    padding: 0 16px;
+    flex-shrink: 0;
+  }
+  .tt .left, .tt .right { display: flex; align-items: center; gap: 14px; }
+  .tt .right { justify-content: flex-end; }
+  .tt .brand-mark {
+    width: 26px; height: 26px;
+    background: var(--accent);
+    color: var(--paper);
+    display: grid; place-items: center;
+    font-family: var(--font-display); font-style: italic; font-size: 15px;
+    border-radius: 4px;
+  }
+  .tt .deck-name {
+    font-family: var(--font-display); font-size: 16px; letter-spacing: -0.005em;
+    cursor: text;
+    padding: 4px 8px; border-radius: 3px;
+  }
+  .tt .deck-name:hover { background: rgba(42,24,16,0.06); }
+  .tt .sep { color: var(--muted); }
+  .tt .file-menu {
+    display: flex; gap: 2px;
+    font-family: "Inter Tight"; font-size: 13px;
+    color: var(--ink-2);
+  }
+  .tt .file-menu button {
+    padding: 6px 10px; border-radius: 3px;
+  }
+  .tt .file-menu button:hover { background: rgba(42,24,16,0.06); }
+
+  .tt .deck-toggle {
+    display: flex; gap: 0;
+    background: rgba(42,24,16,0.06);
+    border-radius: 999px;
+    padding: 3px;
+    font-family: "Inter Tight"; font-size: 12px;
+    font-weight: 500;
+  }
+  .tt .deck-toggle button {
+    padding: 6px 14px;
+    border-radius: 999px;
+    color: var(--muted);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .tt .deck-toggle button.active {
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 1px 2px rgba(42,24,16,0.1);
+  }
+  .tt .deck-toggle button .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--muted);
+  }
+  .tt .deck-toggle button.active.now .dot { background: var(--accent); }
+  .tt .deck-toggle button.active.next .dot { background: var(--indigo); }
+
+  .tt .share-btn {
+    padding: 7px 14px;
+    background: var(--ink); color: var(--paper);
+    border-radius: 4px;
+    font-family: "Inter Tight"; font-size: 12px; font-weight: 500;
+  }
+  .tt .av {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--indigo));
+    color: #fff; display: grid; place-items: center;
+    font-family: var(--font-display); font-style: italic; font-size: 13px;
+  }
+  .tt .judgment-toggle {
+    padding: 6px 10px;
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    font-family: "Inter Tight"; font-size: 12px; font-weight: 500;
+    color: var(--ink);
+    background: var(--paper);
+  }
+  .tt .judgment-toggle.active { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+  .tt .judgment-toggle .count {
+    width: 18px; height: 18px; border-radius: 999px;
+    background: var(--indigo); color: #fff;
+    display: grid; place-items: center;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    font-weight: 500;
+  }
+  .tt .judgment-toggle.active .count {
+    background: rgba(255,255,255,0.2);
+  }
+
+  /* ===== layout ===== */
+  .editor {
+    display: grid;
+    grid-template-columns: 200px 1fr var(--side-w, 0px);
+    height: calc(100vh - 52px);
+    background: #e8dec8;
+    transition: grid-template-columns 0.3s cubic-bezier(.2,.7,.2,1);
+  }
+  .editor.with-side { --side-w: 360px; }
+
+  /* slide rail */
+  .rail {
+    background: var(--paper);
+    border-right: 1px solid var(--rule);
+    overflow: auto;
+    padding: 14px 14px;
+  }
+  .rail .rh {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 12px;
+    display: flex; justify-content: space-between;
+  }
+  .rail .thumb {
+    position: relative;
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    aspect-ratio: 16 / 9;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+    overflow: hidden;
+  }
+  .rail .thumb:hover { border-color: var(--ink-2); }
+  .rail .thumb.active { border: 2px solid var(--accent); margin: -1px -1px 7px; }
+  .rail .thumb .num {
+    position: absolute; left: -22px; top: 4px;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    color: var(--muted);
+  }
+  .rail .thumb.active .num { color: var(--accent); font-weight: 500; }
+  .rail .thumb .inherit-mark {
+    position: absolute; top: 4px; right: 4px;
+    width: 14px; height: 14px;
+    background: var(--indigo); color: #fff;
+    border-radius: 3px;
+    font-family: "Geist Mono", monospace; font-size: 8px;
+    display: grid; place-items: center;
+  }
+  .rail .thumb-mini {
+    padding: 6px 8px;
+    height: 100%;
+    display: flex; flex-direction: column;
+    gap: 3px;
+  }
+  .rail .thumb-mini .l {
+    height: 4px; border-radius: 2px;
+    background: var(--rule);
+  }
+  .rail .thumb-mini .l.t { background: var(--ink); height: 6px; width: 70%; }
+  .rail .thumb-mini .l.s { width: 90%; }
+  .rail .thumb-mini .l.s2 { width: 60%; }
+  .rail .thumb-mini .chart {
+    flex: 1; background: var(--accent); border-radius: 2px; opacity: 0.6;
+    margin-top: 4px;
+  }
+  .rail .thumb-mini .chart.indigo { background: var(--indigo); }
+  .rail .thumb-mini.bar-chart {
+    background: linear-gradient(180deg, transparent 0 25%, var(--rule-soft) 25% 75%, transparent 75%);
+  }
+
+  /* canvas */
+  .canvas-wrap {
+    background: #e8dec8;
+    overflow: auto;
+    display: grid; place-items: center;
+    padding: 40px;
+    position: relative;
+  }
+  .canvas-bg {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(42,24,16,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(42,24,16,0.05) 1px, transparent 1px);
+    background-size: 24px 24px;
+    pointer-events: none;
+  }
+  .slide-canvas {
+    position: relative;
+    background: #fff;
+    width: 880px;
+    aspect-ratio: 16 / 9;
+    box-shadow: 0 18px 48px rgba(42,24,16,0.18), 0 2px 4px rgba(42,24,16,0.08);
+    border-radius: 4px;
+    overflow: hidden;
+    z-index: 1;
+  }
+  .slide-canvas .slide-eyebrow {
+    position: absolute; top: 56px; left: 56px;
+    font-family: "Geist Mono", monospace; font-size: 12px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .slide-canvas h2 {
+    position: absolute; top: 90px; left: 56px; right: 56px;
+    font-family: var(--font-display); font-size: 52px;
+    font-weight: 400; line-height: 1.05; letter-spacing: -0.025em;
+    margin: 0; color: var(--ink);
+    text-wrap: balance;
+  }
+  .slide-canvas h2 em { font-style: italic; color: var(--accent); }
+  .slide-canvas .lede {
+    position: absolute; bottom: 56px; left: 56px; right: 56px;
+    font-family: var(--font-serif); font-size: 19px; line-height: 1.5;
+    color: var(--ink-2); margin: 0;
+    text-wrap: pretty;
+  }
+  .slide-canvas.chart-slide h2 {
+    top: 56px; font-size: 36px;
+  }
+  .slide-canvas.chart-slide .chart-area {
+    position: absolute; top: 150px; bottom: 110px; left: 56px; right: 56px;
+    display: flex; align-items: flex-end; gap: 16px;
+  }
+  .slide-canvas .chart-bar {
+    flex: 1;
+    background: var(--accent);
+    border-radius: 2px 2px 0 0;
+    position: relative;
+    transition: background 0.3s;
+  }
+  .slide-canvas.inherited .chart-bar {
+    background: var(--accent);
+  }
+  .slide-canvas .chart-bar .label {
+    position: absolute; top: -22px; left: 0; right: 0;
+    text-align: center;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.08em; color: var(--ink);
+  }
+  .slide-canvas .chart-bar .x {
+    position: absolute; bottom: -24px; left: 0; right: 0;
+    text-align: center;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    color: var(--muted);
+  }
+  .slide-canvas .footer {
+    position: absolute; bottom: 24px; right: 56px;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  /* selection box on chart-style choice */
+  .selection-box {
+    position: absolute;
+    inset: 130px 40px 88px 40px;
+    border: 1px dashed var(--indigo);
+    border-radius: 4px;
+    pointer-events: none;
+    animation: ds 0.3s;
+  }
+  @keyframes ds { from { opacity: 0; transform: scale(1.02); } to { opacity: 1; transform: scale(1); } }
+
+  /* inheritance suggestion callout (anchored to selection) */
+  .suggest-card {
+    position: absolute;
+    top: 60px; right: 40px;
+    width: 280px;
+    background: #fff;
+    border: 1px solid var(--indigo);
+    border-radius: 6px;
+    padding: 16px;
+    box-shadow: 0 10px 32px rgba(42,46,110,0.18);
+    z-index: 5;
+    animation: pop 0.25s cubic-bezier(.2,.7,.2,1);
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .suggest-card .sh {
+    display: flex; align-items: center; gap: 8px;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--indigo); margin-bottom: 10px;
+  }
+  .suggest-card .sh .badge {
+    background: var(--indigo); color: #fff;
+    padding: 2px 6px; border-radius: 3px;
+    font-size: 9px;
+  }
+  .suggest-card .ttl {
+    font-family: var(--font-display); font-size: 16px;
+    line-height: 1.3; letter-spacing: -0.005em;
+    margin: 0 0 6px;
+    text-wrap: balance;
+  }
+  .suggest-card .ttl em { font-style: italic; color: var(--accent); }
+  .suggest-card .desc {
+    font-family: var(--font-serif); font-size: 13px; line-height: 1.45;
+    color: var(--ink-2); margin: 0 0 12px;
+    text-wrap: pretty;
+  }
+  .suggest-card .acts {
+    display: flex; gap: 6px;
+    padding-top: 10px;
+    border-top: 1px solid var(--rule-soft);
+  }
+  .suggest-card .acts button {
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-family: "Inter Tight"; font-size: 11px; font-weight: 500;
+  }
+  .suggest-card .acts .apply { background: var(--indigo); color: #fff; }
+  .suggest-card .acts .apply:hover { background: #1f235a; }
+  .suggest-card .acts .dismiss { background: rgba(42,24,16,0.06); color: var(--ink); }
+
+  /* === Capture toast === */
+  .toast {
+    position: fixed;
+    right: 24px; bottom: 24px;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 8px;
+    padding: 14px 18px;
+    display: flex; gap: 14px; align-items: center;
+    max-width: 360px;
+    z-index: 200;
+    animation: slideIn 0.3s cubic-bezier(.2,.7,.2,1);
+    box-shadow: 0 12px 30px rgba(42,24,16,0.25);
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .toast.dismissing { animation: slideOut 0.25s forwards; }
+  @keyframes slideOut { to { opacity: 0; transform: translateY(14px); } }
+  .toast .ic {
+    width: 28px; height: 28px;
+    background: var(--accent); border-radius: 6px;
+    display: grid; place-items: center;
+    font-family: var(--font-display); font-style: italic; font-size: 16px;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .toast .body { font-family: "Inter Tight"; font-size: 13px; line-height: 1.4; }
+  .toast .body b { display: block; font-weight: 500; margin-bottom: 2px; }
+  .toast .body span { color: rgba(251,245,228,0.7); }
+  .toast .x { color: rgba(251,245,228,0.5); font-size: 16px; padding: 4px; }
+
+  /* === Reasoning prompt === */
+  .prompt {
+    position: fixed; right: 24px; bottom: 24px;
+    background: var(--paper);
+    border: 1px solid var(--indigo);
+    border-radius: 8px;
+    padding: 20px;
+    width: 380px;
+    z-index: 200;
+    box-shadow: 0 14px 36px rgba(42,46,110,0.2);
+    animation: slideIn 0.3s cubic-bezier(.2,.7,.2,1);
+  }
+  .prompt .ph {
+    display: flex; align-items: center; gap: 8px;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--indigo); margin-bottom: 10px;
+  }
+  .prompt .ph .b {
+    background: var(--indigo); color: #fff;
+    padding: 2px 6px; border-radius: 3px; font-size: 9px;
+  }
+  .prompt h4 {
+    font-family: var(--font-display); font-size: 18px;
+    font-weight: 400; line-height: 1.3;
+    margin: 0 0 10px;
+    text-wrap: balance;
+  }
+  .prompt h4 em { font-style: italic; color: var(--accent); }
+  .prompt p {
+    font-family: var(--font-serif); font-size: 13px; line-height: 1.5;
+    color: var(--ink-2); margin: 0 0 12px;
+  }
+  .prompt input[type=text], .prompt textarea {
+    width: 100%; padding: 10px 12px;
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    font-family: var(--font-serif); font-size: 14px;
+    outline: none;
+    margin-bottom: 8px;
+    line-height: 1.4;
+    resize: vertical;
+  }
+  .prompt input:focus, .prompt textarea:focus { border-color: var(--indigo); }
+  .prompt textarea { min-height: 60px; }
+  .prompt .pacts { display: flex; gap: 6px; justify-content: space-between; align-items: center; }
+  .prompt .pacts .skip {
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    color: var(--muted); padding: 6px;
+    letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .prompt .pacts .save {
+    padding: 8px 14px;
+    background: var(--indigo); color: #fff;
+    border-radius: 4px;
+    font-family: "Inter Tight"; font-size: 12px; font-weight: 500;
+  }
+
+  /* === Judgment panel === */
+  .panel {
+    background: var(--paper);
+    border-left: 1px solid var(--rule);
+    overflow: auto;
+    display: flex; flex-direction: column;
+  }
+  .panel-h {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--rule);
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--paper);
+  }
+  .panel-h .ttl {
+    display: flex; align-items: center; gap: 10px;
+    font-family: var(--font-display); font-size: 18px; letter-spacing: -0.005em;
+  }
+  .panel-h .ttl .ic {
+    width: 22px; height: 22px; background: var(--indigo);
+    color: var(--paper); border-radius: 4px;
+    display: grid; place-items: center;
+    font-family: var(--font-display); font-style: italic; font-size: 12px;
+  }
+  .panel-h .ttl em { font-style: italic; color: var(--accent); }
+  .panel-h .x { color: var(--muted); padding: 4px; font-size: 18px; }
+  .panel-intro {
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--rule);
+    background: var(--indigo-soft);
+  }
+  .panel-intro .who {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--indigo); margin-bottom: 6px;
+  }
+  .panel-intro p {
+    font-family: var(--font-serif); font-size: 14px; line-height: 1.5;
+    color: var(--ink-2); margin: 0;
+    text-wrap: pretty;
+  }
+  .panel-list { padding: 8px 12px 16px; }
+  .jcard {
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin-bottom: 8px;
+    position: relative;
+  }
+  .jcard .jh {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .jcard .jh .num {
+    font-family: "Geist Mono", monospace; font-size: 9px;
+    color: var(--accent); letter-spacing: 0.12em; text-transform: uppercase;
+  }
+  .jcard .jh .conf {
+    font-family: "Geist Mono", monospace; font-size: 9px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .jcard .jh .conf .dot {
+    display: inline-block; width: 6px; height: 6px;
+    background: #6db96a; border-radius: 50%; margin-right: 5px;
+    vertical-align: middle;
+  }
+  .jcard .jh .conf.low .dot { background: #d4a64b; }
+  .jcard h4 {
+    font-family: var(--font-display); font-size: 16px; font-weight: 400;
+    line-height: 1.3; letter-spacing: -0.005em;
+    margin: 0 0 6px;
+    text-wrap: balance;
+  }
+  .jcard h4 em { font-style: italic; color: var(--accent); }
+  .jcard p {
+    font-family: var(--font-serif); font-size: 13px; line-height: 1.5;
+    color: var(--ink-2); margin: 0 0 10px;
+    text-wrap: pretty;
+  }
+  .jcard .src {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.06em; color: var(--muted);
+    padding-top: 8px; border-top: 1px solid var(--rule-soft);
+    margin-top: 4px;
+  }
+  .jcard .src a { color: var(--accent); text-decoration: none; cursor: pointer; }
+  .jcard .acts {
+    display: flex; gap: 4px;
+    margin-top: 8px;
+  }
+  .jcard .acts button {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 5px 10px;
+    background: rgba(42,24,16,0.05);
+    border-radius: 999px;
+    color: var(--ink-2);
+  }
+  .jcard .acts button:hover { background: rgba(42,24,16,0.12); }
+  .jcard .acts button.confirmed {
+    background: var(--indigo); color: #fff;
+  }
+  .jcard.draft {
+    border-style: dashed;
+    border-color: var(--indigo);
+  }
+  .jcard.draft .draft-tag {
+    position: absolute; top: -7px; left: 12px;
+    background: var(--indigo); color: #fff;
+    padding: 1px 6px; border-radius: 3px;
+    font-family: "Geist Mono", monospace; font-size: 8px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+  }
+
+  .panel-foot {
+    margin-top: auto;
+    padding: 16px 20px;
+    border-top: 1px solid var(--rule);
+    background: var(--paper-2);
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted);
+    display: flex; gap: 10px; justify-content: space-between;
+  }
+  .panel-foot .share {
+    color: var(--indigo);
+    cursor: pointer;
+  }
+</style>
+<link rel="stylesheet" href="../shared/agent-frame.css" />
+</head>
+<body
+  data-agent-name="Tesserae"
+  data-agent-mark="T"
+  data-host-tab="Q1 Board Review — Slides"
+  data-host-url="docs.google.com/presentation/d/1Bx/edit"
+  data-accent="#c2532d"
+  data-sb-bg="#FBF5E4">
+<div id="app"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+// ============ DECK CONTENT ============
+const DECK_A = {
+  id: "now",
+  name: "Q1 Board Review · Capacity Inc.",
+  slides: [
+    {
+      kind: "title",
+      eyebrow: "Q1 2026 · Board Review",
+      title: "Q1 was the quarter of <em>finishing what we started</em>.",
+      lede: "We closed three of the four enterprise deals committed in Q4, shipped agent platform v2 to GA, and reduced burn 19% against a 15% commitment.",
+    },
+    {
+      kind: "chart",
+      eyebrow: "Slide 02 · Revenue progression",
+      title: "ARR grew <em>34%</em> quarter over quarter.",
+      chart: [
+        {x: "Q1 25", v: 28},
+        {x: "Q2 25", v: 38},
+        {x: "Q3 25", v: 49},
+        {x: "Q4 25", v: 62},
+        {x: "Q1 26", v: 83},
+      ],
+    },
+    {
+      kind: "text",
+      eyebrow: "Slide 03 · Operating posture",
+      title: "Burn down. Hiring slower. Decisions sharper.",
+      lede: "Three concrete posture changes from Q4: every contract over $25K reviewed personally, weekly staff-eng 1:1s restored, and EU expansion paused until Q3.",
+    },
+    {
+      kind: "text",
+      eyebrow: "Slide 04 · What's coming",
+      title: "Q2: the platform earns its keep.",
+      lede: "Three commitments — Hadley, Veritone, and one logo we haven't named yet — and the answer to whether the AE model is durable beyond Priya.",
+    },
+  ],
+};
+
+const DECK_B = {
+  id: "next",
+  name: "Fundraise narrative · Series C draft",
+  slides: [
+    {
+      kind: "title",
+      eyebrow: "Series C · Founder draft v0.1",
+      title: "Why <em>now</em> for Capacity, and why <em>us</em>.",
+      lede: "An $80B category, an unfair distribution position, and a team that's earned the right to scale this.",
+      inherited: true,
+    },
+    {
+      kind: "chart",
+      eyebrow: "Slide 02 · Revenue progression",
+      title: "Twelve quarters of compounding.",
+      chart: [
+        {x: "Q2 23", v: 6},
+        {x: "Q3 23", v: 9},
+        {x: "Q4 23", v: 13},
+        {x: "Q1 24", v: 17},
+        {x: "Q2 24", v: 22},
+        {x: "Q3 24", v: 28},
+      ],
+      inherited: true,
+    },
+    {
+      kind: "text",
+      eyebrow: "Slide 03 · The team",
+      title: "The four hires that change Capacity's slope.",
+      inherited: false,
+    },
+    {
+      kind: "text",
+      eyebrow: "Slide 04 · Why now",
+      title: "The category just woke up.",
+      inherited: false,
+    },
+  ],
+};
+
+// ============ JUDGMENT PATTERNS ============
+const PATTERNS = [
+  {
+    n: "01",
+    title: "Charts use <em>terracotta</em>, never red.",
+    desc: "Across your last six decks, every chart bar uses your brand terracotta. You explicitly recolored two red-by-default charts. Red signals problem; terracotta signals continuity.",
+    src: "Detected from 6 decks, last on May 14",
+    confidence: "high",
+    confirmed: true,
+  },
+  {
+    n: "02",
+    title: "Board decks open with what you <em>finished</em>, not what's next.",
+    desc: "Your last four board decks lead with the previous quarter's commitments and how you scored against them. The forward look is slide three or four.",
+    src: "Detected from 4 board decks",
+    confidence: "high",
+    confirmed: true,
+  },
+  {
+    n: "03",
+    title: "Italicized noun phrases carry the <em>argument</em>.",
+    desc: "You italicize the noun phrase that's doing argumentative work in your titles ('finished', 'compounding'). Rarely verbs. Almost never on adjectives.",
+    src: "Detected from 11 titles across 4 decks",
+    confidence: "high",
+    confirmed: true,
+  },
+  {
+    n: "04",
+    title: "You strip chart axes when telling a <em>story</em>.",
+    desc: "On story-charts (revenue, headcount), you remove the y-axis and let the bar heights tell the story. On reference-charts (cohort retention) you keep all axes.",
+    src: "Detected from 6 charts across 5 decks",
+    confidence: "high",
+    confirmed: true,
+  },
+  {
+    n: "05",
+    title: "Lede paragraphs are exactly <em>three</em> ideas.",
+    desc: "Your sub-titles consistently package three discrete claims, comma-separated. You rewrote two drafts where it was four.",
+    src: "Detected from 8 ledes",
+    confidence: "high",
+    confirmed: true,
+  },
+  {
+    n: "06",
+    title: "Negative quarters get a <em>name</em>, not a number.",
+    desc: "When metrics went the wrong way, your titles named the cause ('the year of the rebuild') rather than leading with the percentage.",
+    src: "Detected from 2 decks · Q3 24, Q1 25",
+    confidence: "low",
+    confirmed: false,
+  },
+  {
+    n: "07",
+    title: "Closing slides always carry a <em>forcing function</em>.",
+    desc: "The final slide of every board deck names one decision you're asking the board to make, with a date. You've never closed on a recap.",
+    src: "Detected from 4 board decks",
+    confidence: "high",
+    confirmed: true,
+  },
+];
+
+// ============ APP ============
+function App() {
+  const [deck, setDeck] = useState("now");
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [showPanel, setShowPanel] = useState(false);
+  const [toasts, setToasts] = useState([]);
+  const [prompt, setPrompt] = useState(null);
+  const [chartColor, setChartColor] = useState("terra"); // toggled when accept suggestion
+  const [confirmed, setConfirmed] = useState({});
+
+  const DECK = deck === "now" ? DECK_A : DECK_B;
+  const slide = DECK.slides[activeIdx];
+
+  // === Demo orchestration: trigger a capture toast + a prompt on Deck A === //
+  const triggeredRef = useRef({});
+  useEffect(() => {
+    if (deck === "now" && activeIdx === 1 && !triggeredRef.current.toast) {
+      triggeredRef.current.toast = true;
+      const t = setTimeout(() => {
+        pushToast({
+          title: "Captured a choice",
+          body: "You recolored the chart from red to your brand terracotta.",
+        });
+      }, 1400);
+      const t2 = setTimeout(() => {
+        setPrompt({
+          title: "Why <em>terracotta</em>, not red?",
+          desc: "This is the third deck where you've made this swap. If you tell us once, we can do it for you next time.",
+        });
+      }, 5200);
+      return () => { clearTimeout(t); clearTimeout(t2); };
+    }
+  }, [deck, activeIdx]);
+
+  // Switch to deck B → auto open panel + show inherited highlights
+  useEffect(() => {
+    if (deck === "next") {
+      setShowPanel(true);
+      setActiveIdx(0);
+    } else {
+      setActiveIdx(0);
+    }
+  }, [deck]);
+
+  const pushToast = (t) => {
+    const id = Math.random().toString(36).slice(2);
+    setToasts(prev => [...prev, { id, ...t }]);
+    setTimeout(() => setToasts(prev => prev.map(x => x.id === id ? { ...x, leaving: true } : x)), 4000);
+    setTimeout(() => setToasts(prev => prev.filter(x => x.id !== id)), 4400);
+  };
+
+  const dismissPrompt = (saved) => {
+    setPrompt(null);
+    if (saved) {
+      pushToast({ title: "Got it — saved", body: "We'll suggest terracotta automatically next time." });
+    }
+  };
+
+  const inheritedCount = PATTERNS.filter(p => p.confirmed).length;
+
+  return (
+    <>
+      {/* Top toolbar */}
+      <header className="tt">
+        <div className="left">
+          <div className="brand-mark">T</div>
+          <span className="deck-name" contentEditable suppressContentEditableWarning>{DECK.name}</span>
+          <span className="sep">·</span>
+          <div className="file-menu">
+            <button>File</button><button>Edit</button><button>Insert</button><button>View</button>
+          </div>
+        </div>
+        <div className="deck-toggle">
+          <button className={`now ${deck === "now" ? "active" : ""}`} onClick={() => setDeck("now")}>
+            <span className="dot"></span> 1 · Editing now
+          </button>
+          <button className={`next ${deck === "next" ? "active" : ""}`} onClick={() => setDeck("next")}>
+            <span className="dot"></span> 2 · Next deck (with inheritance)
+          </button>
+        </div>
+        <div className="right">
+          <button className={`judgment-toggle ${showPanel ? "active" : ""}`} onClick={() => setShowPanel(s => !s)}>
+            Judgment <span className="count">{inheritedCount}</span>
+          </button>
+          <button className="share-btn">Share</button>
+          <div className="av">M</div>
+        </div>
+      </header>
+
+      {/* Editor */}
+      <div className={`editor ${showPanel ? "with-side" : ""}`} data-screen-label={deck === "now" ? "01 Editor — current deck" : "02 Editor — next deck (inherited)"}>
+        {/* slide rail */}
+        <aside className="rail">
+          <div className="rh">
+            <span>{DECK.slides.length} slides</span>
+            <span>+</span>
+          </div>
+          {DECK.slides.map((s, i) => (
+            <div className={`thumb ${i === activeIdx ? "active" : ""}`} key={i} onClick={() => setActiveIdx(i)}>
+              <span className="num">{String(i+1).padStart(2,"0")}</span>
+              {s.inherited && <span className="inherit-mark" title="Uses inherited patterns">i</span>}
+              <Thumb slide={s} chartColor={chartColor} />
+            </div>
+          ))}
+          <div className="thumb" style={{borderStyle:"dashed", display:"grid", placeItems:"center", color:"var(--muted)", fontFamily:"Inter Tight", fontSize:13}}>
+            + add slide
+          </div>
+        </aside>
+
+        {/* canvas */}
+        <div className="canvas-wrap">
+          <div className="canvas-bg"></div>
+          <Canvas slide={slide} chartColor={chartColor} showInheritedHints={deck === "next"} onAccept={() => { setChartColor("terra"); pushToast({ title: "Inherited pattern applied", body: "Chart recolored to terracotta from your style." }); }} />
+        </div>
+
+        {/* judgment panel */}
+        {showPanel && (
+          <aside className="panel">
+            <div className="panel-h">
+              <div className="ttl">
+                <span className="ic">J</span>
+                Judgment <em>panel</em>
+              </div>
+              <button className="x" onClick={() => setShowPanel(false)}>×</button>
+            </div>
+            <div className="panel-intro">
+              <div className="who">For Maya — 7 patterns captured</div>
+              <p>What we've learned about how you make decks. Confirm or remove. We use the confirmed ones to suggest, never to autopilot.</p>
+            </div>
+            <div className="panel-list">
+              {PATTERNS.map(p => {
+                const isConfirmed = confirmed[p.n] ?? p.confirmed;
+                return (
+                  <div className={`jcard ${!p.confirmed && !confirmed[p.n] ? "draft" : ""}`} key={p.n}>
+                    {!p.confirmed && !confirmed[p.n] && <div className="draft-tag">Draft</div>}
+                    <div className="jh">
+                      <div className="num">Pattern {p.n}</div>
+                      <div className={`conf ${p.confidence}`}>
+                        <span className="dot"></span>{p.confidence === "high" ? "Strong" : "Weak signal"}
+                      </div>
+                    </div>
+                    <h4 dangerouslySetInnerHTML={{__html: p.title}} />
+                    <p>{p.desc}</p>
+                    <div className="src">{p.src}</div>
+                    <div className="acts">
+                      <button
+                        className={isConfirmed ? "confirmed" : ""}
+                        onClick={() => setConfirmed(c => ({...c, [p.n]: !isConfirmed}))}>
+                        {isConfirmed ? "✓ Confirmed" : "Confirm"}
+                      </button>
+                      <button>Edit</button>
+                      <button>Remove</button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="panel-foot">
+              <span>Auto-updated · just now</span>
+              <span className="share">Share panel ↗</span>
+            </div>
+          </aside>
+        )}
+      </div>
+
+      {/* Toasts */}
+      {toasts.map(t => (
+        <div className={`toast ${t.leaving ? "dismissing" : ""}`} key={t.id}>
+          <div className="ic">✓</div>
+          <div className="body">
+            <b>{t.title}</b>
+            <span>{t.body}</span>
+          </div>
+          <button className="x">×</button>
+        </div>
+      ))}
+
+      {/* Reasoning prompt */}
+      {prompt && (
+        <div className="prompt" data-screen-label="03 Reasoning prompt">
+          <div className="ph"><span className="b">Once per session</span><span>· Tell us once, do it forever</span></div>
+          <h4 dangerouslySetInnerHTML={{__html: prompt.title}} />
+          <p>{prompt.desc}</p>
+          <input type="text" placeholder="A short label (e.g. 'continuity, not problem')" defaultValue="continuity, not problem" />
+          <textarea placeholder="One line on why — optional" defaultValue="Brand red signals an issue. Charts in this deck show growth, not problems." />
+          <div className="pacts">
+            <button className="skip" onClick={() => dismissPrompt(false)}>Not now</button>
+            <button className="save" onClick={() => dismissPrompt(true)}>Save reasoning</button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+function Thumb({ slide, chartColor }) {
+  if (slide.kind === "chart") {
+    const max = Math.max(...slide.chart.map(c => c.v));
+    return (
+      <div className="thumb-mini bar-chart">
+        <div className="l t"></div>
+        <div className="l s"></div>
+        <div style={{flex:1, display:"flex", alignItems:"flex-end", gap:2, paddingTop:4}}>
+          {slide.chart.map((c, i) => (
+            <div key={i} style={{flex:1, height:`${(c.v/max)*100}%`, background: "var(--accent)", borderRadius:"1px 1px 0 0", opacity: 0.85}} />
+          ))}
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="thumb-mini">
+      <div className="l t"></div>
+      <div className="l s"></div>
+      <div className="l s2"></div>
+      <div style={{flex:1}}></div>
+      <div className="l s"></div>
+      <div className="l s2"></div>
+    </div>
+  );
+}
+
+function Canvas({ slide, chartColor, showInheritedHints, onAccept }) {
+  const [suggestDismissed, setSuggestDismissed] = useState(false);
+
+  if (slide.kind === "title" || slide.kind === "text") {
+    return (
+      <div className="slide-canvas">
+        <div className="slide-eyebrow">{slide.eyebrow}</div>
+        <h2 dangerouslySetInnerHTML={{__html: slide.title}} />
+        {slide.lede && <p className="lede">{slide.lede}</p>}
+        <div className="footer">Capacity · Confidential</div>
+        {showInheritedHints && slide.inherited && !suggestDismissed && (
+          <div className="suggest-card" style={{top: 90, right: 40, left: 'auto'}}>
+            <div className="sh"><span className="badge">From your patterns</span></div>
+            <h4 className="ttl">Title uses <em>italicized noun</em> for the argument.</h4>
+            <p className="desc">"Why <em style={{fontStyle:'italic',color:'var(--accent)'}}>now</em> for Capacity, and why <em style={{fontStyle:'italic',color:'var(--accent)'}}>us</em>" — exactly your pattern. Inherited from Pattern 03.</p>
+            <div className="acts">
+              <button className="dismiss" onClick={() => setSuggestDismissed(true)}>Hide</button>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  if (slide.kind === "chart") {
+    const max = Math.max(...slide.chart.map(c => c.v));
+    return (
+      <div className="slide-canvas chart-slide">
+        <div className="slide-eyebrow">{slide.eyebrow}</div>
+        <h2 dangerouslySetInnerHTML={{__html: slide.title}} />
+        <div className="chart-area">
+          {slide.chart.map((c, i) => {
+            const isLast = i === slide.chart.length - 1;
+            return (
+              <div key={i} className="chart-bar" style={{
+                height: `${(c.v/max)*100}%`,
+                background: showInheritedHints && slide.inherited
+                  ? "var(--accent)"
+                  : chartColor === "terra" ? "var(--accent)" : "#c43030"
+              }}>
+                <span className="label">${c.v}M</span>
+                <span className="x">{c.x}</span>
+              </div>
+            );
+          })}
+        </div>
+        {showInheritedHints && slide.inherited && !suggestDismissed && (
+          <div className="suggest-card">
+            <div className="sh"><span className="badge">From your patterns</span></div>
+            <h4 className="ttl">Charts use <em>terracotta</em>, not red.</h4>
+            <p className="desc">Applied automatically. You set this on your Q1 board deck and three before it.</p>
+            <div className="acts">
+              <button className="apply">✓ Looks right</button>
+              <button className="dismiss" onClick={() => setSuggestDismissed(true)}>Hide</button>
+            </div>
+          </div>
+        )}
+        <div className="footer">Capacity · Confidential</div>
+      </div>
+    );
+  }
+  return null;
+}
+
+ReactDOM.createRoot(document.getElementById("app")).render(<App />);
+</script>
+<template id="agent-onboarding">
+<section data-step="welcome">
+  <div class="sb-eyebrow">Tesserae · New install</div>
+  <h1 class="sb-h1">Every deck-choice you make teaches the <em>next</em> deck.</h1>
+  <p class="sb-lede">Tesserae watches the choices you make in your slide editor — chart colors, title patterns, lede structure — and applies them automatically next time.</p>
+  <div class="sb-rows">
+    <div class="sb-row"><span class="k">01</span><div><div class="t">Silent capture</div><div class="d">Choices logged the moment you make them. No forms.</div></div></div>
+    <div class="sb-row"><span class="k">02</span><div><div class="t">One light prompt</div><div class="d">Max once per session: &quot;Why this swap?&quot; — dismissible.</div></div></div>
+    <div class="sb-row"><span class="k">03</span><div><div class="t">Visible inheritance</div><div class="d">Next deck: patterns show up as suggestions.</div></div></div>
+  </div>
+  <div class="sb-actions" style="">
+    <button class="sb-btn" data-next>Open deck</button>
+    <button class="sb-skip" data-next>Skip onboarding</button>
+  </div>
+</section>
+<section data-step="perms">
+  <div class="sb-eyebrow">Permissions</div>
+  <h2 class="sb-h2">Two <em>permissions</em> and we're off.</h2>
+  <p class="sb-lede">Granular by surface. Revoke any time.</p>
+  <div class="sb-perm">
+    <div class="sb-perm-ic">⊙</div>
+    <div class="sb-perm-body"><div class="sb-perm-t">Read your slide editor</div><div class="sb-perm-d">Google Slides + Keynote. We watch your choices, not your team&#39;s.</div></div>
+    <button class="sb-perm-allow" data-perm-allow>Allow</button>
+  </div>
+  <div class="sb-perm">
+    <div class="sb-perm-ic">⊙</div>
+    <div class="sb-perm-body"><div class="sb-perm-t">Store patterns</div><div class="sb-perm-d">Encrypted at rest. Yours forever.</div></div>
+    <button class="sb-perm-allow" data-perm-allow>Allow</button>
+  </div>
+  <div class="sb-actions" style="margin-top: 28px;">
+    <button class="sb-btn" data-next>Continue</button>
+    <button class="sb-skip" data-back>Back</button>
+  </div>
+</section>
+<section data-step="live">
+  <div class="sb-eyebrow">✓ Set up</div>
+  <h1 class="sb-h2">I'll <em>fade back</em>. Edit your deck normally.</h1>
+  <p class="sb-lede">Sidebar surfaces when I see a choice worth capturing. The judgment panel is one click away.</p>
+  
+  <div class="sb-actions" style="margin-top: 32px;">
+    <button class="sb-btn" data-next>Open the deck</button>
+    <button class="sb-skip" data-restart>Restart</button>
+  </div>
+</section>
+</template>
+<script src="../shared/host-pages.js"></script>
+<script src="../shared/agent-frame.js"></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+/* Judgment Lab — shared base.
+   Each prototype defines its own palette via CSS custom properties on :root.
+   This file gives them a consistent type ramp + utilities. */
+
+@import url("https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Instrument+Serif:ital@0;1&family=Source+Serif+4:opsz,wght@8..60,300..700&family=Inter+Tight:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Geist+Mono:wght@400;500&display=swap");
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans, "Inter Tight", system-ui, sans-serif);
+  font-feature-settings: "ss01", "cv11";
+  background: var(--bg, #faf8f3);
+  color: var(--ink, #1a1a1a);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button { font: inherit; color: inherit; }
+
+.display {
+  font-family: var(--font-display, "Newsreader", "Source Serif 4", Georgia, serif);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.serif { font-family: var(--font-serif, "Newsreader", Georgia, serif); }
+.sans { font-family: var(--font-sans, "Inter Tight", system-ui, sans-serif); }
+.mono { font-family: "Geist Mono", "JetBrains Mono", ui-monospace, monospace; }
+
+.eyebrow {
+  font-family: "Geist Mono", "JetBrains Mono", ui-monospace, monospace;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  font-weight: 500;
+}
+
+.smallcaps {
+  font-variant: all-small-caps;
+  letter-spacing: 0.08em;
+}
+
+/* Quote/evidence treatment used in every prototype */
+.evidence {
+  border-left: 2px solid var(--accent, #c33);
+  padding: 14px 18px;
+  background: var(--paper, rgba(255,255,255,0.5));
+  font-family: var(--font-serif, "Newsreader", Georgia, serif);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink, #1a1a1a);
+}
+.evidence-meta {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+  font-family: "Geist Mono", "JetBrains Mono", monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted, #6b6b6b);
+}
+
+/* Hairline borders */
+.hr { border: 0; border-top: 1px solid var(--rule, rgba(0,0,0,0.12)); margin: 0; }
+
+/* Reset */
+button, input, textarea, select {
+  border: 0; background: transparent; padding: 0; margin: 0;
+  font-family: inherit; color: inherit;
+}
+button { cursor: pointer; }
+
+::selection { background: var(--accent, #c33); color: var(--bg, #fff); }
+
+/* Subtle scroll */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* Common 'back to lab' chip used on every prototype */
+.lab-back {
+  position: fixed;
+  top: 18px;
+  left: 18px;
+  z-index: 1000;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px 8px 10px;
+  background: var(--chip-bg, rgba(0,0,0,0.06));
+  color: var(--chip-fg, currentColor);
+  border-radius: 999px;
+  font-family: "Geist Mono", "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  backdrop-filter: blur(8px);
+  transition: background 0.15s;
+}
+.lab-back:hover { background: var(--chip-hover, rgba(0,0,0,0.12)); }

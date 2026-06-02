@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Reckon — Replay your own decisions</title>
+<link rel="stylesheet" href="../shared/base.css" />
+<style>
+  :root {
+    --bg: #f3ece2;
+    --paper: #faf6ec;
+    --paper-2: #ede5d2;
+    --ink: #161412;
+    --ink-2: #2a2622;
+    --muted: #7a736b;
+    --rule: rgba(22,20,18,0.14);
+    --rule-soft: rgba(22,20,18,0.07);
+    --accent: #ff4f37;
+    --accent-2: #d0381e;
+    --accent-ink: #ffffff;
+    --chip-bg: rgba(22,20,18,0.08);
+    --chip-hover: rgba(22,20,18,0.16);
+    --font-display: "Instrument Serif", "Newsreader", Georgia, serif;
+    --font-serif: "Newsreader", Georgia, serif;
+    --font-sans: "Inter Tight", system-ui, sans-serif;
+  }
+  body { background: var(--bg); color: var(--ink); }
+  #app { min-height: 100vh; }
+
+  /* ===== Two-column shell ===== */
+  .shell {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    min-height: 100vh;
+  }
+
+  /* ===== Sidebar (decision library) ===== */
+  .side {
+    background: #1c1916;
+    color: #f5f1e8;
+    padding: 22px 18px;
+    display: flex; flex-direction: column;
+    border-right: 1px solid #000;
+  }
+  .side .brand {
+    display: flex; align-items: baseline; gap: 10px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid rgba(245,241,232,0.15);
+    margin-bottom: 18px;
+  }
+  .side .brand .mk {
+    font-family: var(--font-display); font-style: italic;
+    color: var(--accent); font-size: 28px;
+    line-height: 0.9;
+  }
+  .side .brand .nm {
+    font-family: var(--font-display); font-size: 22px;
+    letter-spacing: -0.01em;
+    font-style: italic;
+  }
+  .side .new-btn {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 14px;
+    background: var(--accent); color: #fff;
+    border-radius: 4px;
+    font-family: "Inter Tight", sans-serif; font-weight: 500; font-size: 13px;
+    margin-bottom: 22px;
+    transition: background 0.15s;
+  }
+  .side .new-btn:hover { background: var(--accent-2); }
+  .side .new-btn .plus {
+    width: 18px; height: 18px; background: rgba(255,255,255,0.18);
+    border-radius: 4px; display: grid; place-items: center;
+    font-weight: 600;
+  }
+
+  .side .sec {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: rgba(245,241,232,0.4);
+    margin: 18px 0 8px;
+  }
+  .side .dec-item {
+    padding: 12px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    margin-bottom: 4px;
+  }
+  .side .dec-item:hover { background: rgba(245,241,232,0.06); }
+  .side .dec-item.active {
+    background: rgba(245,241,232,0.08);
+    border-color: rgba(245,241,232,0.16);
+  }
+  .side .dec-item .title {
+    font-family: var(--font-serif); font-size: 14px; line-height: 1.3;
+    color: rgba(245,241,232,0.95);
+    margin-bottom: 4px;
+    text-wrap: pretty;
+  }
+  .side .dec-item .meta {
+    display: flex; gap: 8px;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.06em;
+    color: rgba(245,241,232,0.42);
+    text-transform: uppercase;
+  }
+  .side .dec-item .meta .ok { color: #6db96a; }
+  .side .dec-item .meta .nope { color: #d97070; }
+  .side .dec-item .meta .pending { color: var(--accent); }
+
+  .side .footer {
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid rgba(245,241,232,0.15);
+    display: flex; align-items: center; gap: 12px;
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: rgba(245,241,232,0.55);
+  }
+  .side .footer .av {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: linear-gradient(135deg, #c4b289, var(--accent));
+    color: #fff; display: grid; place-items: center;
+    font-family: var(--font-display); font-style: italic;
+  }
+  .side .footer .av + div .name { color: #f5f1e8; font-size: 13px; letter-spacing: 0; text-transform: none; font-family: "Inter Tight"; }
+
+  /* ===== Main panel ===== */
+  .main { padding: 36px 56px 80px; max-width: 1080px; }
+
+  /* Paste view */
+  .paste-eyebrow {
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 16px;
+    display: flex; gap: 14px; align-items: center;
+  }
+  .paste-eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 1.8s infinite; }
+  @keyframes pulse { 50% { opacity: 0.3; } }
+  .paste-title {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: clamp(60px, 6vw, 96px);
+    line-height: 0.95; letter-spacing: -0.025em;
+    margin: 0 0 28px;
+    text-wrap: balance;
+  }
+  .paste-title em { font-style: italic; }
+  .paste-title .red { color: var(--accent); }
+
+  .paste-box {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 24px;
+    margin-bottom: 18px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .paste-box:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(255,79,55,0.12);
+  }
+  .paste-box textarea {
+    width: 100%;
+    min-height: 180px;
+    border: 0; outline: none;
+    background: transparent;
+    font-family: var(--font-serif); font-size: 20px;
+    line-height: 1.55;
+    color: var(--ink);
+    resize: none;
+  }
+  .paste-box textarea::placeholder {
+    color: rgba(22,20,18,0.3);
+    font-style: italic;
+  }
+  .paste-actions {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 14px;
+    border-top: 1px solid var(--rule-soft);
+    margin-top: 14px;
+  }
+  .paste-meta {
+    display: flex; gap: 18px;
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .paste-meta b { color: var(--ink); font-weight: 500; }
+  .replay-btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 13px 22px;
+    background: var(--ink); color: var(--bg);
+    border-radius: 4px;
+    font-family: "Inter Tight", sans-serif; font-weight: 500; font-size: 14px;
+  }
+  .replay-btn:hover { background: var(--accent); color: #fff; }
+  .replay-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .replay-btn .ar { transition: transform 0.2s; }
+  .replay-btn:hover .ar { transform: translateX(3px); }
+
+  .hint-row {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-top: 18px;
+  }
+  .hint {
+    padding: 8px 14px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    font-family: var(--font-serif); font-size: 13px;
+    color: var(--ink-2);
+    font-style: italic;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .hint:hover { background: var(--paper-2); border-color: var(--ink); }
+
+  /* Empty state under paste */
+  .empty-state {
+    margin-top: 56px;
+    padding-top: 36px;
+    border-top: 1px solid var(--rule);
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 32px;
+  }
+  .empty-card {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 22px;
+    border-radius: 4px;
+  }
+  .empty-card .nm {
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    color: var(--accent); letter-spacing: 0.12em; text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .empty-card h4 {
+    font-family: var(--font-display); font-weight: 400; font-size: 22px;
+    margin: 0 0 8px; line-height: 1.2; letter-spacing: -0.01em;
+  }
+  .empty-card p {
+    font-family: var(--font-serif); font-size: 14px; line-height: 1.5;
+    color: var(--muted); margin: 0;
+  }
+
+  /* ===== Replay output ===== */
+  .replay-head {
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 28px; margin-bottom: 36px;
+  }
+  .replay-head .crumb {
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 14px;
+    display: flex; gap: 10px;
+  }
+  .replay-head .crumb a { color: var(--muted); cursor: pointer; text-decoration: none; }
+  .replay-head .crumb a:hover { color: var(--ink); }
+  .replay-head h1 {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: 36px; line-height: 1.15; letter-spacing: -0.02em;
+    margin: 0; max-width: 760px;
+    text-wrap: balance;
+  }
+  .replay-head h1 em { font-style: italic; color: var(--accent); }
+  .replay-head .input-text {
+    font-family: var(--font-serif); font-size: 17px;
+    line-height: 1.55; color: var(--ink-2);
+    background: var(--paper); border-left: 3px solid var(--accent);
+    padding: 14px 18px; border-radius: 0 4px 4px 0;
+    margin-top: 18px;
+  }
+
+  /* Section blocks */
+  .sec-block { margin-bottom: 56px; }
+  .sec-block .sec-h {
+    display: flex; align-items: baseline; gap: 16px;
+    margin-bottom: 22px;
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .sec-block .sec-h .num {
+    font-family: var(--font-display); font-style: italic;
+    color: var(--accent); font-size: 24px;
+    letter-spacing: -0.01em;
+  }
+  .sec-block h2 {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: 36px; line-height: 1.1; letter-spacing: -0.02em;
+    margin: 0 0 18px;
+    text-wrap: balance;
+  }
+  .sec-block h2 em { font-style: italic; color: var(--accent); }
+  .sec-block .lede {
+    font-family: var(--font-serif); font-size: 17px; line-height: 1.6;
+    color: var(--ink-2); max-width: 700px;
+    margin: 0 0 24px;
+    text-wrap: pretty;
+  }
+
+  /* Past-pattern card row */
+  .pat-row {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 20px 22px;
+    display: grid; grid-template-columns: 1fr 200px;
+    gap: 24px; align-items: center;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .pat-row:hover { border-color: var(--accent); }
+  .pat-row .title {
+    font-family: var(--font-display); font-size: 22px; font-weight: 400;
+    line-height: 1.2; letter-spacing: -0.01em;
+    margin-bottom: 8px;
+  }
+  .pat-row .body {
+    font-family: var(--font-serif); font-size: 14px; line-height: 1.55;
+    color: var(--ink-2); margin: 0;
+    text-wrap: pretty;
+  }
+  .pat-row .stat {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted);
+    text-align: right;
+  }
+  .pat-row .stat .big {
+    font-family: var(--font-display); font-size: 36px;
+    letter-spacing: -0.02em; color: var(--ink);
+    display: block; margin-bottom: 2px;
+  }
+  .pat-row .stat .big em { color: var(--accent); font-style: italic; }
+
+  /* Drift block */
+  .drift-card {
+    background: linear-gradient(180deg, var(--paper) 0%, #fbe6df 100%);
+    border: 1px solid rgba(255,79,55,0.35);
+    border-radius: 4px;
+    padding: 28px;
+    margin-bottom: 14px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 28px;
+    align-items: start;
+  }
+  .drift-card .side-h {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 8px;
+  }
+  .drift-card .body {
+    font-family: var(--font-serif); font-size: 17px;
+    line-height: 1.55; color: var(--ink); margin: 0;
+    text-wrap: pretty;
+  }
+  .drift-card .body em { font-style: italic; color: var(--accent-2); }
+
+  /* Stronger version */
+  .stronger {
+    background: var(--ink);
+    color: #f5f1e8;
+    border-radius: 4px;
+    padding: 36px 36px 28px;
+  }
+  .stronger .sh {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 14px;
+  }
+  .stronger h3 {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: 32px; line-height: 1.2; letter-spacing: -0.02em;
+    margin: 0 0 24px; max-width: 700px;
+    text-wrap: balance;
+  }
+  .stronger h3 em { font-style: italic; color: var(--accent); }
+  .stronger ol {
+    list-style: none; padding: 0; margin: 0;
+    counter-reset: line;
+  }
+  .stronger ol li {
+    counter-increment: line;
+    padding: 14px 0 14px 36px;
+    border-top: 1px solid rgba(245,241,232,0.15);
+    font-family: var(--font-serif); font-size: 16px; line-height: 1.55;
+    position: relative;
+    color: rgba(245,241,232,0.92);
+  }
+  .stronger ol li::before {
+    content: counter(line, decimal-leading-zero);
+    position: absolute; left: 0; top: 14px;
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+  }
+  .stronger .foot {
+    margin-top: 22px;
+    display: flex; gap: 12px; flex-wrap: wrap;
+    padding-top: 18px;
+    border-top: 1px solid rgba(245,241,232,0.15);
+  }
+  .stronger .foot button {
+    padding: 9px 16px;
+    background: rgba(245,241,232,0.08);
+    border-radius: 999px;
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: #f5f1e8;
+  }
+  .stronger .foot button:hover { background: rgba(245,241,232,0.16); }
+  .stronger .foot button.primary {
+    background: var(--accent); color: #fff;
+  }
+  .stronger .foot button.primary:hover { background: var(--accent-2); }
+
+  /* Pattern drill */
+  .drill-overlay {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(22,20,18,0.5);
+    backdrop-filter: blur(8px);
+    display: grid; place-items: center;
+    padding: 40px;
+    animation: fade 0.2s;
+  }
+  @keyframes fade { from { opacity: 0; } }
+  .drill-panel {
+    background: var(--bg);
+    border-radius: 4px;
+    max-width: 720px; width: 100%;
+    max-height: 88vh; overflow: auto;
+    padding: 40px;
+    border: 1px solid var(--rule);
+  }
+  .drill-panel .x {
+    float: right;
+    width: 28px; height: 28px; border-radius: 999px;
+    background: rgba(22,20,18,0.08);
+  }
+  .drill-panel h2 {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: 32px; line-height: 1.1; letter-spacing: -0.02em;
+    margin: 0 0 16px; max-width: 540px;
+  }
+  .drill-panel h2 em { font-style: italic; color: var(--accent); }
+  .drill-panel .one {
+    font-family: var(--font-serif); font-size: 17px; line-height: 1.55;
+    color: var(--ink-2); max-width: 580px;
+    margin: 0 0 28px;
+    text-wrap: pretty;
+  }
+  .drill-panel h4 {
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); margin: 28px 0 12px;
+  }
+  .drill-panel .example {
+    background: var(--paper);
+    border-left: 2px solid var(--accent);
+    padding: 16px 18px;
+    border-radius: 0 4px 4px 0;
+    margin-bottom: 8px;
+    font-family: var(--font-serif); font-size: 15px;
+    line-height: 1.55;
+  }
+  .drill-panel .example .when {
+    display: block;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted); margin-top: 8px;
+  }
+
+  @media (max-width: 900px) {
+    .shell { grid-template-columns: 1fr; }
+    .side { order: 2; }
+    .main { padding: 24px; }
+    .empty-state { grid-template-columns: 1fr; }
+    .drift-card { grid-template-columns: 1fr; }
+    .pat-row { grid-template-columns: 1fr; }
+  }
+</style>
+<link rel="stylesheet" href="../shared/agent-frame.css" />
+</head>
+<body
+  data-agent-name="Reckon"
+  data-agent-mark="R"
+  data-host-tab="Decision Draft — Notion"
+  data-host-url="notion.so/maya/priya-coo-decision"
+  data-accent="#ff4f37"
+  data-sb-bg="#FAF6EC">
+<div id="app"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+// ==== FIXTURES ====
+const PAST_DECISIONS = [
+  { id: "d1", title: "Hire Marisol as Head of Eng despite the salary stretch", date: "Mar 14, 2026", outcome: "kept" },
+  { id: "d2", title: "Kill the consumer product to focus on B2B", date: "Feb 21, 2026", outcome: "kept" },
+  { id: "d3", title: "Take the Series B at a lower valuation from Greylock", date: "Jan 8, 2026", outcome: "kept" },
+  { id: "d4", title: "Move the team to a 4-day workweek", date: "Dec 4, 2025", outcome: "reversed" },
+  { id: "d5", title: "Cut the marketing team from 6 to 3", date: "Oct 22, 2025", outcome: "kept" },
+  { id: "d6", title: "Outsource customer support to a contract team", date: "Sep 11, 2025", outcome: "reversed" },
+  { id: "d7", title: "Pass on the YC W25 batch", date: "Aug 5, 2025", outcome: "kept" },
+  { id: "d8", title: "Promote Jamie to VP Product without a search", date: "Jun 16, 2025", outcome: "kept" },
+  { id: "d9", title: "Open the SF office", date: "May 4, 2025", outcome: "kept" },
+  { id: "d10", title: "Sunset the legacy API on 90 days notice", date: "Mar 18, 2025", outcome: "kept" },
+  { id: "d11", title: "Reject the Microsoft acquisition inquiry", date: "Feb 2, 2025", outcome: "kept" },
+];
+
+const HINTS = [
+  "Should we offer Priya the COO title to retain her?",
+  "Should we ship the agent platform v2 in June or hold for Q3?",
+  "Should we cut the EU expansion budget?",
+  "Should I take the meeting with a16z this week?",
+];
+
+const PATTERNS = [
+  {
+    id: "p1",
+    title: "You decide fastest when the cost of inaction is concrete.",
+    one: "Your shortest deliberation windows correlate with decisions where someone gave you a number, not a feeling.",
+    matched: 7,
+    drift: false,
+    examples: [
+      { txt: "Killing the consumer product (Feb 21): you cited '$340K monthly burn on a $40K MRR line.'", when: "Feb 2026" },
+      { txt: "Cutting marketing from 6 to 3 (Oct 22): you wrote, 'each empty seat costs me one engineering hire per quarter.'", when: "Oct 2025" },
+      { txt: "Sunsetting legacy API (Mar 2025): you led with the engineering hours per month.", when: "Mar 2025" },
+    ],
+  },
+  {
+    id: "p2",
+    title: "When you can't put a number on it, you defer — but only twice.",
+    one: "On three different decisions across 18 months, your pattern is: deliberate for 1–2 weeks, defer at the third meeting, then commit at week 5 with a hard deadline.",
+    matched: 4,
+    drift: false,
+    examples: [
+      { txt: "Marisol hire: you delayed two staff meetings, then on Mar 14 wrote in your journal, 'committing by Friday.'", when: "Mar 2026" },
+      { txt: "Jamie's VP promo: same pattern, 38 days, two punts, then a commit.", when: "Jun 2025" },
+    ],
+  },
+  {
+    id: "p3",
+    title: "You retreat from decisions that involve firing more than one person.",
+    one: "Two of the three decisions you eventually reversed (4-day workweek, outsourced support) were preceded by a single-person firing you'd been avoiding. The reversals happened within 60 days of the firing finally landing.",
+    matched: 2,
+    drift: true,
+    examples: [
+      { txt: "4-day workweek: instituted Dec 4 after you delayed letting go of Ann for 9 weeks. Reversed Jan 28.", when: "Dec 2025" },
+      { txt: "Outsourced support: shipped on Sep 11, two weeks after putting off the support lead conversation. Reversed Nov 4.", when: "Sep 2025" },
+    ],
+  },
+  {
+    id: "p4",
+    title: "You over-weight the opinion of whoever you spoke to most recently.",
+    one: "On four of your last ten decisions, your final position landed within 24 hours of a conversation with the most senior person you'd spoken to that week. This is not bad. But you should know it's the pattern.",
+    matched: 4,
+    drift: false,
+    examples: [
+      { txt: "Greylock B: final decision came two days after the call with Reid (board chair).", when: "Jan 2026" },
+      { txt: "Microsoft inquiry rejection: final call came the morning after Eliza's advisor session.", when: "Feb 2025" },
+    ],
+  },
+];
+
+const DRIFT = [
+  {
+    id: "drift1",
+    crystal: "Past: you decide fastest when the cost of inaction is concrete.",
+    now: "Current: you've drafted three versions of this decision and none of them name a number.",
+    note: "Try this: what does it cost — in dollars, hours, or people — to wait one more month? If you can't name it, that's the work, not the deliberation.",
+  },
+  {
+    id: "drift2",
+    crystal: "Past: when you can't quantify, you defer for ~5 weeks then commit with a deadline.",
+    now: "Current: this decision has been on your list for nine weeks, and there is no deadline in your draft.",
+    note: "You're drifting past your own pattern. Set the deadline now, or take it off the list.",
+  },
+];
+
+const STRONGER = {
+  title: "A stronger version of the decision you're drafting.",
+  parts: [
+    "Reframe the question. You wrote, 'Should we offer Priya the COO title?' Your stronger pattern is to ask, 'What does it cost us to lose Priya in the next 90 days, and what does the COO title cost us in 18 months?'",
+    "Quantify the alternative. Two recruiters have told you a CRO search runs 4–6 months and $80K+ in fees. Put that in the document.",
+    "Set the deadline. Your historical pattern says this gets resolved at week five with a forcing function. You're at week nine. Make Friday the day.",
+    "Name the dissent. Sam disagreed on the 4-day workweek and you ignored it; you later reversed. He's disagreed here too. Write down what he said and what you'd need to see to change your mind.",
+    "Commit, then write the email. Your highest-quality decisions are the ones where you wrote the announcement email before the final meeting. Do it again here.",
+  ],
+};
+
+// ==== APP ====
+function App() {
+  const [view, setView] = useState("paste"); // paste | replay
+  const [text, setText] = useState("");
+  const [drillId, setDrillId] = useState(null);
+
+  const replay = () => {
+    if (text.trim().length < 6) return;
+    setView("replay");
+  };
+
+  return (
+    <div className="shell">
+      <aside className="side">
+        <div className="brand">
+          <div className="mk">R</div>
+          <div className="nm">Reckon</div>
+        </div>
+        <button className="new-btn" onClick={() => { setView("paste"); setText(""); }}>
+          <span className="plus">+</span>
+          New replay
+        </button>
+
+        <div className="sec">Active</div>
+        <div className="dec-item active">
+          <div className="title">{view === "replay" ? (text.slice(0, 80) + (text.length > 80 ? "…" : "")) : "Untitled draft"}</div>
+          <div className="meta">
+            <span className="pending">●</span><span>In replay</span><span>·</span><span>Today</span>
+          </div>
+        </div>
+
+        <div className="sec">Past decisions ({PAST_DECISIONS.length})</div>
+        {PAST_DECISIONS.map(d => (
+          <div className="dec-item" key={d.id}>
+            <div className="title">{d.title}</div>
+            <div className="meta">
+              <span className={d.outcome === "kept" ? "ok" : "nope"}>●</span>
+              <span>{d.outcome === "kept" ? "Held" : "Reversed"}</span>
+              <span>·</span>
+              <span>{d.date}</span>
+            </div>
+          </div>
+        ))}
+
+        <div className="footer">
+          <div className="av">M</div>
+          <div>
+            <div className="name">Maya Okafor</div>
+            <div>11 decisions · 90 days</div>
+          </div>
+        </div>
+      </aside>
+
+      <main className="main">
+        {view === "paste" ? (
+          <Paste text={text} setText={setText} onReplay={replay} />
+        ) : (
+          <Replay text={text} onBack={() => setView("paste")} onDrill={(id) => setDrillId(id)} />
+        )}
+      </main>
+
+      {drillId && <Drill id={drillId} onClose={() => setDrillId(null)} />}
+    </div>
+  );
+}
+
+function Paste({ text, setText, onReplay }) {
+  const ref = useRef(null);
+  useEffect(() => { ref.current?.focus(); }, []);
+  return (
+    <div data-screen-label="01 Paste">
+      <div className="paste-eyebrow">
+        <span className="dot"></span>
+        <span>Draft a decision</span>
+        <span>·</span>
+        <span>Pasted text is never sent to a model without your eyes on it first</span>
+      </div>
+      <h1 className="paste-title">What are you <em className="red">deciding?</em></h1>
+
+      <div className="paste-box">
+        <textarea
+          ref={ref}
+          value={text}
+          onChange={e => setText(e.target.value)}
+          placeholder="Type or paste the decision you're working on. A sentence is fine. A messy paragraph is better. We'll match it against your last eleven decisions."
+        />
+        <div className="paste-actions">
+          <div className="paste-meta">
+            <span><b>{text.split(/\s+/).filter(Boolean).length}</b> words</span>
+            <span><b>11</b> past decisions to match against</span>
+            <span><b>4</b> patterns we've found so far</span>
+          </div>
+          <button className="replay-btn" onClick={onReplay} disabled={text.trim().length < 6}>
+            Replay <span className="ar">→</span>
+          </button>
+        </div>
+      </div>
+
+      <div className="hint-row">
+        {HINTS.map(h => (
+          <div key={h} className="hint" onClick={() => setText(h)}>{h}</div>
+        ))}
+      </div>
+
+      <div className="empty-state">
+        <div className="empty-card">
+          <div className="nm">01 — Past</div>
+          <h4>How you've decided this before</h4>
+          <p>The patterns we've extracted from your last eleven decisions, ranked by how relevant they are to what you're drafting.</p>
+        </div>
+        <div className="empty-card">
+          <div className="nm">02 — Drift</div>
+          <h4>Where you're drifting from yourself</h4>
+          <p>If your current draft doesn't look like the way you usually decide, we'll name it. Twice.</p>
+        </div>
+        <div className="empty-card">
+          <div className="nm">03 — Stronger</div>
+          <h4>A sharper version of what you've written</h4>
+          <p>Not an answer. A version of the question that uses your own patterns as scaffolding.</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Replay({ text, onBack, onDrill }) {
+  return (
+    <div data-screen-label="02 Replay output">
+      <div className="replay-head">
+        <div className="crumb">
+          <a onClick={onBack}>← New replay</a>
+          <span>·</span>
+          <span>Generated just now from 11 past decisions</span>
+        </div>
+        <h1>Your draft, replayed against <em>eleven</em> decisions in the last 90 days.</h1>
+        <div className="input-text">"{text}"</div>
+      </div>
+
+      {/* SECTION 01 */}
+      <section className="sec-block">
+        <div className="sec-h">
+          <span className="num">01</span>
+          <span>Past — how you've decided this before</span>
+        </div>
+        <p className="lede">
+          Four patterns are firing for this decision. Two are well-supported across decisions you held; the third is a drift pattern that preceded two of the reversals on your record.
+        </p>
+        {PATTERNS.map(p => (
+          <div key={p.id} className="pat-row" onClick={() => onDrill(p.id)}>
+            <div>
+              <div className="title">{p.title}</div>
+              <p className="body">{p.one}</p>
+            </div>
+            <div className="stat">
+              <span className="big">{p.drift ? <em>{p.matched}</em> : p.matched}</span>
+              <div>{p.drift ? "Drift" : "Matched"} decisions</div>
+            </div>
+          </div>
+        ))}
+      </section>
+
+      {/* SECTION 02 */}
+      <section className="sec-block">
+        <div className="sec-h">
+          <span className="num">02</span>
+          <span>Drift — where this draft isn't your usual shape</span>
+        </div>
+        <p className="lede">Two places this draft is leaving your historical pattern. We say this quietly. Drift isn't bad — but it's worth noticing on purpose, not by accident.</p>
+        {DRIFT.map(d => (
+          <div className="drift-card" key={d.id}>
+            <div>
+              <div className="side-h">Your pattern</div>
+              <p className="body">{d.crystal}</p>
+              <div className="side-h" style={{marginTop:18}}>This decision, right now</div>
+              <p className="body" style={{color:"var(--accent-2)"}}>{d.now}</p>
+            </div>
+            <div>
+              <div className="side-h">Try this</div>
+              <p className="body"><em>{d.note}</em></p>
+            </div>
+          </div>
+        ))}
+      </section>
+
+      {/* SECTION 03 */}
+      <section className="sec-block" style={{marginBottom: 20}}>
+        <div className="sec-h">
+          <span className="num">03</span>
+          <span>Stronger — a version of this decision that uses your patterns</span>
+        </div>
+        <div className="stronger">
+          <div className="sh">A more Maya-shaped version of this decision</div>
+          <h3>{STRONGER.title}</h3>
+          <ol>
+            {STRONGER.parts.map((p, i) => <li key={i}>{p}</li>)}
+          </ol>
+          <div className="foot">
+            <button className="primary">Save as a draft</button>
+            <button>Send to Sam</button>
+            <button>Copy as a doc</button>
+            <button>Show me my own words</button>
+          </div>
+        </div>
+      </section>
+
+      <div style={{
+        marginTop: 32, padding: "24px 0",
+        borderTop: "1px solid var(--rule)",
+        display: "flex", alignItems: "center", justifyContent: "space-between",
+        fontFamily: "Geist Mono, monospace", fontSize: 11,
+        letterSpacing: "0.1em", textTransform: "uppercase",
+        color: "var(--muted)"
+      }}>
+        <span>Replay generated locally — no decision text was sent to a third party.</span>
+        <button style={{color: "var(--ink)", textDecoration: "underline"}}>Rerun ↻</button>
+      </div>
+    </div>
+  );
+}
+
+function Drill({ id, onClose }) {
+  const p = PATTERNS.find(x => x.id === id);
+  if (!p) return null;
+  return (
+    <div className="drill-overlay" onClick={onClose}>
+      <div className="drill-panel" onClick={e => e.stopPropagation()} data-screen-label={`03 Pattern drill · ${p.title}`}>
+        <button className="x" onClick={onClose}>×</button>
+        <div style={{
+          fontFamily:"Geist Mono, monospace", fontSize: 11,
+          letterSpacing:"0.14em", textTransform:"uppercase",
+          color:"var(--accent)", marginBottom: 14
+        }}>Pattern · {p.drift ? "Drift" : "Reinforced"}</div>
+        <h2>{p.title.replace(/\.$/, "")}<em>.</em></h2>
+        <p className="one">{p.one}</p>
+
+        <h4>Examples from your record</h4>
+        {p.examples.map((e, i) => (
+          <div className="example" key={i}>
+            {e.txt}
+            <span className="when">{e.when}</span>
+          </div>
+        ))}
+
+        <h4>How we found this</h4>
+        <p style={{fontFamily: "var(--font-serif)", fontSize: 14, lineHeight: 1.55, color: "var(--ink-2)", margin: 0, textWrap: "pretty"}}>
+          We matched semantic similarity across the language you used in journal entries, slack messages, and email when you finally committed to each decision. {p.matched} of your eleven decisions share the language pattern; {p.drift ? "your current draft does not." : "your current draft does, which is why it's flagged here."}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("app")).render(<App />);
+</script>
+<template id="agent-onboarding">
+<section data-step="welcome">
+  <div class="sb-eyebrow">Reckon · New install</div>
+  <h1 class="sb-h1">Replay any decision against your <em>own</em> past patterns.</h1>
+  <p class="sb-lede">Paste what you&#39;re deciding. Reckon matches it against your last eleven decisions and suggests a sharper version.</p>
+  <div class="sb-rows">
+    <div class="sb-row"><span class="k">01</span><div><div class="t">Reads your draft</div><div class="d">Highlight any decision. Reckon picks it up.</div></div></div>
+    <div class="sb-row"><span class="k">02</span><div><div class="t">Matches past decisions</div><div class="d">Eleven decisions in 90 days. Patterns extracted.</div></div></div>
+    <div class="sb-row"><span class="k">03</span><div><div class="t">Names where you drift</div><div class="d">Two flags max. Quiet, never naggy.</div></div></div>
+  </div>
+  <div class="sb-actions" style="">
+    <button class="sb-btn" data-next>Paste a decision</button>
+    <button class="sb-skip" data-next>Skip onboarding</button>
+  </div>
+</section>
+<section data-step="perms">
+  <div class="sb-eyebrow">Permissions</div>
+  <h2 class="sb-h2">Two <em>permissions</em> and we're off.</h2>
+  <p class="sb-lede">Granular by surface. Revoke any time.</p>
+  <div class="sb-perm">
+    <div class="sb-perm-ic">⊙</div>
+    <div class="sb-perm-body"><div class="sb-perm-t">Decision history</div><div class="sb-perm-d">Eleven decisions from the past 90 days.</div></div>
+    <button class="sb-perm-allow" data-perm-allow>Allow</button>
+  </div>
+  <div class="sb-perm">
+    <div class="sb-perm-ic">⊙</div>
+    <div class="sb-perm-body"><div class="sb-perm-t">Read this page</div><div class="sb-perm-d">Highlight detection on Notion, docs, Linear.</div></div>
+    <button class="sb-perm-allow" data-perm-allow>Allow</button>
+  </div>
+  <div class="sb-actions" style="margin-top: 28px;">
+    <button class="sb-btn" data-next>Continue</button>
+    <button class="sb-skip" data-back>Back</button>
+  </div>
+</section>
+<section data-step="live">
+  <div class="sb-eyebrow">✓ Set up</div>
+  <h1 class="sb-h2">Highlight any decision on this page. I'll <em>replay</em> it.</h1>
+  <p class="sb-lede">Select text anywhere on the page; Reckon will quietly surface in this sidebar with a replay.</p>
+  
+  <div class="sb-actions" style="margin-top: 32px;">
+    <button class="sb-btn" data-next>Open Reckon</button>
+    <button class="sb-skip" data-restart>Restart</button>
+  </div>
+</section>
+</template>
+<script src="../shared/host-pages.js"></script>
+<script src="../shared/agent-frame.js"></script>
+</body>
+</html>

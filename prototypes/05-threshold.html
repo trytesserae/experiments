@@ -1,0 +1,1107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Threshold — Inherit Owen's role at Capacity</title>
+<link rel="stylesheet" href="../shared/base.css" />
+<style>
+  :root {
+    --bg: #ece6d5;
+    --paper: #f6f1df;
+    --paper-2: #e3dcc6;
+    --ink: #28323e;
+    --ink-2: #374554;
+    --muted: #6e7785;
+    --rule: rgba(40, 50, 62, 0.18);
+    --rule-soft: rgba(40, 50, 62, 0.09);
+    --accent: #b78832;
+    --accent-2: #8d691f;
+    --slate: #374554;
+    --bone: #ece6d5;
+    --chip-bg: rgba(40,50,62,0.08);
+    --chip-hover: rgba(40,50,62,0.16);
+    --font-display: "Newsreader", Georgia, serif;
+    --font-serif: "Newsreader", Georgia, serif;
+    --font-sans: "Inter Tight", system-ui, sans-serif;
+  }
+  body { background: var(--bg); color: var(--ink); }
+  #app { min-height: 100vh; }
+
+  /* topbar */
+  .topbar {
+    display: grid; grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 18px 32px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--rule);
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(8px);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-mark {
+    width: 26px; height: 26px;
+    background: var(--slate); color: var(--bone);
+    display: grid; place-items: center;
+    font-family: var(--font-display); font-style: italic; font-size: 15px;
+    border-radius: 4px;
+  }
+  .brand-name {
+    font-family: var(--font-display); font-size: 18px; letter-spacing: -0.005em;
+  }
+  .brand-name em { font-style: italic; color: var(--accent); }
+  .topbar nav {
+    display: flex; gap: 28px;
+    justify-self: center;
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+  }
+  .topbar nav a {
+    color: var(--muted); cursor: pointer;
+    padding-bottom: 4px; border-bottom: 1px solid transparent;
+  }
+  .topbar nav a.active { color: var(--ink); border-bottom-color: var(--accent); }
+  .topbar nav a:hover { color: var(--ink); }
+
+  .topbar .right {
+    justify-self: end;
+    display: flex; align-items: center; gap: 14px;
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .av {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--slate));
+    color: var(--bone); display: grid; place-items: center;
+    font-family: var(--font-display); font-style: italic; font-size: 13px;
+  }
+
+  /* ===== HUB ===== */
+  .hub {
+    max-width: 1240px; margin: 0 auto;
+    padding: 48px 40px 96px;
+  }
+  .greet {
+    display: grid; grid-template-columns: 1.5fr 1fr; gap: 64px;
+    padding-bottom: 36px; border-bottom: 1px solid var(--rule);
+    margin-bottom: 56px;
+  }
+  .greet .eyebrow {
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--accent-2); margin-bottom: 22px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .greet .eyebrow .day {
+    background: var(--slate); color: var(--bone);
+    padding: 4px 10px; border-radius: 999px;
+    font-size: 10px; letter-spacing: 0.1em;
+  }
+  .greet h1 {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: clamp(54px, 5.6vw, 84px);
+    line-height: 1; letter-spacing: -0.025em;
+    margin: 0 0 22px;
+    text-wrap: balance;
+  }
+  .greet h1 em { font-style: italic; color: var(--accent); }
+  .greet p {
+    font-family: var(--font-serif); font-size: 18px; line-height: 1.55;
+    color: var(--ink-2); max-width: 620px;
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  .handover-card {
+    background: var(--slate); color: var(--bone);
+    padding: 24px;
+    border-radius: 4px;
+    align-self: start;
+  }
+  .handover-card .h-h {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 14px;
+  }
+  .handover-card .pp {
+    display: flex; align-items: center; gap: 16px;
+    margin-bottom: 16px;
+  }
+  .handover-card .pp .av {
+    width: 52px; height: 52px;
+    background: var(--accent); color: var(--slate);
+    font-size: 22px;
+  }
+  .handover-card .pp h3 {
+    font-family: var(--font-display); font-size: 22px;
+    font-weight: 400; margin: 0 0 2px; letter-spacing: -0.01em;
+  }
+  .handover-card .pp .sub {
+    font-family: var(--font-serif); font-style: italic;
+    color: rgba(236, 230, 213, 0.7); font-size: 13px;
+    margin: 0;
+  }
+  .handover-card .stats {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(236, 230, 213, 0.2);
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: rgba(236, 230, 213, 0.6);
+  }
+  .handover-card .stats .v {
+    font-family: var(--font-display); font-size: 24px;
+    color: var(--bone); display: block; margin-top: 2px;
+    letter-spacing: -0.01em;
+  }
+
+  /* themed entries */
+  .sec-label {
+    display: flex; align-items: center; gap: 16px;
+    margin: 0 0 24px;
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .sec-label .num { color: var(--ink); }
+  .sec-label .line { flex: 1; height: 1px; background: var(--rule); }
+
+  .entries {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 56px;
+  }
+  .entry {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 28px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    display: grid; grid-template-columns: 1fr auto;
+    gap: 18px; align-items: start;
+  }
+  .entry:hover { border-color: var(--accent); }
+  .entry .e-num {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    color: var(--accent-2); letter-spacing: 0.12em; text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .entry h3 {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: 30px; line-height: 1.1; letter-spacing: -0.015em;
+    margin: 0 0 10px;
+    text-wrap: balance;
+  }
+  .entry h3 em { font-style: italic; color: var(--accent); }
+  .entry .desc {
+    font-family: var(--font-serif); font-size: 15px; line-height: 1.5;
+    color: var(--ink-2); margin: 0 0 16px;
+    max-width: 480px;
+    text-wrap: pretty;
+  }
+  .entry .stats {
+    display: flex; gap: 20px;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .entry .stats .v {
+    font-family: var(--font-display); font-size: 18px;
+    color: var(--ink); margin-right: 6px;
+    letter-spacing: -0.01em;
+  }
+  .entry .art {
+    width: 76px;
+    align-self: stretch;
+    display: grid; place-items: center;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  /* From Owen card */
+  .from-owen {
+    margin-top: 40px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 28px 32px;
+    display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center;
+  }
+  .from-owen .quote {
+    font-family: var(--font-display); font-style: italic;
+    font-size: 26px; line-height: 1.25; letter-spacing: -0.01em;
+    margin: 0 0 12px; color: var(--ink);
+    text-wrap: balance;
+  }
+  .from-owen .quote::before { content: "\""; color: var(--accent); }
+  .from-owen .quote::after { content: "\""; color: var(--accent); }
+  .from-owen .meta {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .from-owen .ask {
+    padding: 12px 18px;
+    background: var(--slate); color: var(--bone);
+    border-radius: 4px;
+    font-family: "Inter Tight"; font-size: 13px; font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* ===== RELATIONSHIPS ===== */
+  .page-2 { max-width: 1240px; margin: 0 auto; padding: 40px 40px 96px; }
+  .page-head {
+    display: grid; grid-template-columns: 1.4fr 1fr; gap: 56px;
+    padding-bottom: 32px; border-bottom: 1px solid var(--rule);
+    margin-bottom: 40px;
+  }
+  .page-head h1 {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: clamp(40px, 4.5vw, 64px);
+    line-height: 1.02; letter-spacing: -0.025em;
+    margin: 0 0 12px;
+    text-wrap: balance;
+  }
+  .page-head h1 em { font-style: italic; color: var(--accent); }
+  .page-head p {
+    font-family: var(--font-serif); font-size: 17px; line-height: 1.55;
+    color: var(--ink-2); margin: 0; max-width: 580px;
+    text-wrap: pretty;
+  }
+  .page-back {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 18px;
+    cursor: pointer;
+  }
+  .page-back:hover { color: var(--ink); }
+
+  .rel-grid {
+    display: grid; grid-template-columns: 320px 1fr; gap: 32px;
+  }
+  .rel-list { display: flex; flex-direction: column; gap: 6px; }
+  .rel-item {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-left: 3px solid transparent;
+    padding: 14px 18px;
+    border-radius: 0 4px 4px 0;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .rel-item:hover { background: var(--paper-2); }
+  .rel-item.active {
+    background: var(--paper-2);
+    border-left-color: var(--accent);
+  }
+  .rel-item .rname {
+    font-family: var(--font-display); font-size: 18px;
+    font-weight: 400; margin: 0 0 2px; letter-spacing: -0.005em;
+  }
+  .rel-item .rrole {
+    font-family: var(--font-serif); font-style: italic;
+    font-size: 13px; color: var(--muted); margin: 0;
+  }
+  .rel-item .rtags {
+    margin-top: 8px;
+    display: flex; gap: 6px;
+    font-family: "Geist Mono", monospace; font-size: 9px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--accent-2);
+  }
+
+  .rel-detail {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 32px 36px;
+  }
+  .rd-head {
+    display: grid; grid-template-columns: 1fr auto; align-items: start;
+    gap: 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 28px;
+  }
+  .rd-head .who {
+    font-family: var(--font-display); font-size: 36px;
+    font-weight: 400; margin: 0 0 6px; letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+  .rd-head .who em { font-style: italic; color: var(--accent); }
+  .rd-head .role {
+    font-family: var(--font-serif); font-style: italic;
+    font-size: 15px; color: var(--muted); margin: 0;
+  }
+  .rd-head .meta {
+    text-align: right;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .rd-head .meta b { color: var(--ink); font-weight: 500; }
+
+  .rd-summary {
+    font-family: var(--font-serif); font-size: 19px;
+    line-height: 1.55; color: var(--ink);
+    margin: 0 0 32px;
+    padding-left: 16px;
+    border-left: 2px solid var(--accent);
+    text-wrap: pretty;
+  }
+  .rd-summary em { font-style: italic; color: var(--accent-2); }
+
+  .pat-block { margin-bottom: 28px; }
+  .pat-block .ph {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--accent-2); margin-bottom: 10px;
+  }
+  .pat-block h4 {
+    font-family: var(--font-display); font-size: 22px;
+    font-weight: 400; margin: 0 0 10px; line-height: 1.2;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .pat-block p {
+    font-family: var(--font-serif); font-size: 15px; line-height: 1.6;
+    color: var(--ink-2); margin: 0 0 12px;
+    max-width: 600px;
+    text-wrap: pretty;
+  }
+  .pat-block blockquote {
+    margin: 0;
+    padding: 12px 16px;
+    border-left: 2px solid var(--accent);
+    background: rgba(40,50,62,0.04);
+    font-family: var(--font-serif); font-style: italic;
+    font-size: 15px; line-height: 1.5;
+    color: var(--ink); border-radius: 0 4px 4px 0;
+  }
+  .pat-block blockquote .src {
+    display: block; margin-top: 6px;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    font-style: normal; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--muted);
+  }
+
+  .rd-recent {
+    margin-top: 12px; padding-top: 24px;
+    border-top: 1px solid var(--rule);
+  }
+  .rd-recent .ph {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 14px;
+  }
+  .timeline { position: relative; padding-left: 18px; }
+  .timeline::before {
+    content: ""; position: absolute; left: 5px; top: 4px; bottom: 4px;
+    width: 1px; background: var(--rule);
+  }
+  .t-item {
+    position: relative;
+    padding: 4px 0 14px;
+  }
+  .t-item::before {
+    content: ""; position: absolute; left: -16px; top: 8px;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent);
+  }
+  .t-item .when {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .t-item .what {
+    font-family: var(--font-serif); font-size: 14px;
+    line-height: 1.45; margin: 0;
+  }
+
+  /* ===== COMMITMENTS ===== */
+  .commit-list {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .commit-row {
+    display: grid;
+    grid-template-columns: 80px 1.6fr 1fr 140px 120px;
+    gap: 24px; align-items: center;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--rule);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .commit-row:hover { background: var(--paper-2); }
+  .commit-row:last-child { border-bottom: 0; }
+  .commit-row.header {
+    background: var(--paper-2);
+    cursor: default;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .commit-row.header:hover { background: var(--paper-2); }
+  .commit-row .pri {
+    font-family: var(--font-display); font-style: italic;
+    color: var(--accent); font-size: 18px;
+  }
+  .commit-row .pri.urgent { color: #b14a3a; }
+  .commit-row .ttl {
+    font-family: var(--font-display); font-size: 18px;
+    font-weight: 400; margin: 0 0 4px;
+    line-height: 1.25;
+  }
+  .commit-row .ttl em { font-style: italic; color: var(--accent); }
+  .commit-row .to {
+    font-family: var(--font-serif); font-size: 13px; color: var(--muted);
+    font-style: italic;
+  }
+  .commit-row .reason {
+    font-family: var(--font-serif); font-size: 14px; line-height: 1.45;
+    color: var(--ink-2); margin: 0;
+    text-wrap: pretty;
+  }
+  .commit-row .due {
+    font-family: "Geist Mono", monospace; font-size: 12px;
+    color: var(--ink);
+  }
+  .commit-row .due .sub {
+    display: block;
+    font-size: 10px; color: var(--muted);
+    letter-spacing: 0.1em; text-transform: uppercase;
+    margin-top: 2px;
+  }
+  .commit-row .due.urgent { color: #b14a3a; }
+  .status-pill {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    padding: 4px 10px; border-radius: 999px;
+    display: inline-block;
+  }
+  .status-pill.live { background: rgba(177,74,58,0.12); color: #b14a3a; }
+  .status-pill.warm { background: rgba(183,136,50,0.16); color: var(--accent-2); }
+  .status-pill.cool { background: rgba(40,50,62,0.08); color: var(--muted); }
+  .status-pill.closed { background: rgba(58,118,77,0.15); color: #3a764d; }
+
+  /* ===== ASK ===== */
+  .ask-page { max-width: 880px; margin: 0 auto; padding: 48px 32px 96px; }
+  .ask-title {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: 48px; line-height: 1.02; letter-spacing: -0.025em;
+    margin: 0 0 24px;
+    text-wrap: balance;
+  }
+  .ask-title em { font-style: italic; color: var(--accent); }
+  .ask-box {
+    display: flex; gap: 0;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .ask-box input {
+    flex: 1;
+    padding: 22px 24px;
+    font-family: var(--font-serif); font-size: 19px;
+    color: var(--ink);
+    outline: none;
+    background: transparent;
+  }
+  .ask-box input::placeholder { color: rgba(40,50,62,0.4); font-style: italic; }
+  .ask-box button {
+    padding: 0 28px;
+    background: var(--slate); color: var(--bone);
+    font-family: "Inter Tight"; font-weight: 500; font-size: 14px;
+  }
+
+  .answer-block {
+    margin-top: 32px;
+    padding-top: 32px;
+    border-top: 1px solid var(--rule);
+    animation: rise 0.4s cubic-bezier(.2,.7,.2,1);
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .answer-block .q {
+    font-family: var(--font-serif); font-size: 15px;
+    color: var(--muted); font-style: italic; margin: 0 0 16px;
+  }
+  .answer-block .frame {
+    background: var(--paper);
+    border-left: 3px solid var(--accent);
+    padding: 28px 32px;
+    border-radius: 0 4px 4px 0;
+    margin-bottom: 18px;
+  }
+  .answer-block .frame h3 {
+    font-family: var(--font-display); font-size: 26px; font-weight: 400;
+    line-height: 1.2; margin: 0 0 14px; letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .answer-block .frame p {
+    font-family: var(--font-serif); font-size: 17px; line-height: 1.6;
+    margin: 0 0 14px;
+    text-wrap: pretty;
+  }
+  .answer-block .frame em { font-style: italic; color: var(--accent-2); }
+  .ev-card {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 14px 16px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .ev-card .em {
+    display: flex; justify-content: space-between;
+    margin-bottom: 6px;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .ev-card .em .src { color: var(--ink); font-weight: 500; }
+  .ev-card blockquote {
+    font-family: var(--font-serif); font-size: 15px; line-height: 1.5;
+    margin: 0; color: var(--ink); font-style: italic;
+    border-left: 2px solid var(--accent);
+    padding-left: 12px;
+  }
+
+  @media (max-width: 900px) {
+    .greet, .page-head { grid-template-columns: 1fr; gap: 24px; }
+    .entries { grid-template-columns: 1fr; }
+    .rel-grid { grid-template-columns: 1fr; }
+    .topbar { grid-template-columns: 1fr auto; }
+    .topbar nav { display: none; }
+    .commit-row { grid-template-columns: 50px 1fr 100px; gap: 12px; }
+    .commit-row .reason, .commit-row .due:not(.first) { display: none; }
+  }
+</style>
+<link rel="stylesheet" href="../shared/agent-frame.css" />
+</head>
+<body
+  data-agent-name="Threshold"
+  data-agent-mark="H"
+  data-host-tab="Inbox — Devon (new Head of CS)"
+  data-host-url="mail.google.com/u/0/?label=onboarding"
+  data-accent="#b78832"
+  data-sb-bg="#F6F1DF">
+<div id="app"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+// ====== FIXTURE ======
+const PRED = { name: "Owen Brewster", role: "Head of Customer Success · Capacity Inc. (departed May 9, 2026)", initials: "OB" };
+const YOU = { name: "Devon Asare", initials: "D" };
+
+const ENTRIES = [
+  {
+    id: "relationships",
+    n: "01",
+    title: "<em>Relationships</em>",
+    desc: "How Owen worked with each person on your new team — and the four people outside Capacity he treated as part of the role.",
+    a: "14 people captured",
+    b: "4 marked critical",
+    glyph: (
+      <svg viewBox="0 0 80 80" width="80" height="80" fill="none" stroke="currentColor" strokeWidth="1">
+        <circle cx="40" cy="20" r="6"/>
+        <circle cx="18" cy="50" r="6"/>
+        <circle cx="62" cy="50" r="6"/>
+        <line x1="40" y1="26" x2="18" y2="44"/>
+        <line x1="40" y1="26" x2="62" y2="44"/>
+        <line x1="24" y1="50" x2="56" y2="50"/>
+      </svg>
+    )
+  },
+  {
+    id: "patterns",
+    n: "02",
+    title: "<em>Decision</em> patterns",
+    desc: "Six recurring patterns in how Owen made calls — when to escalate, when to wait, when to involve legal. With his words behind each.",
+    a: "6 patterns",
+    b: "11 hrs of capture",
+    glyph: (
+      <svg viewBox="0 0 80 80" width="80" height="80" fill="none" stroke="currentColor" strokeWidth="1">
+        <path d="M 8 60 Q 24 30, 40 40 T 72 18" />
+        <circle cx="8" cy="60" r="3" fill="currentColor"/>
+        <circle cx="40" cy="40" r="3" fill="currentColor"/>
+        <circle cx="72" cy="18" r="3" fill="currentColor"/>
+      </svg>
+    )
+  },
+  {
+    id: "rhythms",
+    n: "03",
+    title: "Recurring <em>rhythms</em>",
+    desc: "The weekly, monthly, and quarterly rituals he ran — and the ones he stopped running, and why he stopped.",
+    a: "8 active",
+    b: "3 retired",
+    glyph: (
+      <svg viewBox="0 0 80 80" width="80" height="80" fill="none" stroke="currentColor" strokeWidth="1">
+        <rect x="14" y="14" width="52" height="52" rx="2"/>
+        <line x1="14" y1="28" x2="66" y2="28"/>
+        <line x1="28" y1="14" x2="28" y2="66"/>
+        <line x1="42" y1="14" x2="42" y2="66"/>
+        <line x1="56" y1="14" x2="56" y2="66"/>
+        <rect x="28" y="28" width="14" height="14" fill="currentColor" opacity="0.5"/>
+        <rect x="42" y="42" width="14" height="14" fill="currentColor" opacity="0.7"/>
+      </svg>
+    )
+  },
+  {
+    id: "commitments",
+    n: "04",
+    title: "Active <em>commitments</em>",
+    desc: "Open promises Owen made on your behalf before leaving — with status, deadline, and what he was going to do next.",
+    a: "11 open",
+    b: "3 due this week",
+    glyph: (
+      <svg viewBox="0 0 80 80" width="80" height="80" fill="none" stroke="currentColor" strokeWidth="1">
+        <rect x="14" y="20" width="52" height="44" rx="2"/>
+        <line x1="14" y1="32" x2="66" y2="32"/>
+        <line x1="22" y1="42" x2="58" y2="42"/>
+        <line x1="22" y1="50" x2="50" y2="50"/>
+        <line x1="22" y1="58" x2="54" y2="58"/>
+        <circle cx="58" cy="14" r="6" fill="currentColor"/>
+      </svg>
+    )
+  },
+];
+
+const RELATIONSHIPS = [
+  {
+    id: "priya",
+    name: "Priya Sundaram",
+    role: "VP Sales · 4 years at Capacity",
+    tags: ["Critical", "Daily"],
+    summary: "Treat Priya as a partner, not a counterpart. She will tell you what she needs in the form of a question; the question is the ask. Don't make her ask twice.",
+    patterns: [
+      {
+        title: "She raises things twice — never three times.",
+        body: "Priya's signal pattern is two mentions, often softened. If she's brought something up twice in a week, treat it as urgent even if the language is casual. Owen learned this the hard way in Q3 2024.",
+        quote: { src: "Owen, capture session #2", when: "Apr 24, 2026", text: "If Priya says 'we should probably talk about the enterprise onboarding flow' twice in a Slack thread, that's not a thought, that's a flag." }
+      },
+      {
+        title: "She wants the no over a maybe.",
+        body: "Priya prefers a clear 'not this quarter' to an open-ended consideration. Owen made it a rule to close every open question with her within 48 hours.",
+        quote: { src: "Owen, 1:1 notes", when: "Mar 7, 2026", text: "Priya doesn't hold grudges about no. She holds grudges about 'I'll get back to you' that doesn't get back to her." }
+      }
+    ],
+    timeline: [
+      { when: "May 8, 2026", what: "Last 1:1 — discussed Veritone onboarding. Owen committed to a handoff doc by May 12. (Open.)" },
+      { when: "May 1, 2026", what: "Quarterly enterprise review — Priya flagged the EMEA onboarding gap. Owen escalated to Maya the next morning." },
+      { when: "Apr 22, 2026", what: "Joint Slack thread on Avian renewal — Owen advised pulling the rep, Priya agreed within an hour." },
+    ]
+  },
+  {
+    id: "sam",
+    name: "Sam Chen",
+    role: "COO · joined Q2 2024",
+    tags: ["Critical", "Weekly"],
+    summary: "Sam is a thinking-out-loud operator. He'll change his position twice in one meeting; that's the work, not flakiness. Don't quote him to others until after the third meeting.",
+    patterns: [
+      {
+        title: "He's most honest in writing, late at night.",
+        body: "Sam's best thinking lands in long Slack DMs around 10pm. Owen made it a rule never to ignore one. They almost always contain a real decision wrapped in a question.",
+        quote: { src: "Owen, capture session #3", when: "Apr 30, 2026", text: "If Sam writes you at 10:14 with 'random thought,' it's not random. He's been thinking about it for two days." }
+      }
+    ],
+    timeline: [
+      { when: "May 7, 2026", what: "Sam asked Owen to weigh in on the customer-tier consolidation. Owen drafted a recommendation; it's in the commitments list." },
+    ]
+  },
+  {
+    id: "maya",
+    name: "Maya Okafor",
+    role: "CEO · founder",
+    tags: ["Critical", "Weekly"],
+    summary: "Maya is direct in person and discursive in writing. The directness is the signal — when she writes you a long memo, she's still deciding. When she texts you one line, the decision is made.",
+    patterns: [
+      {
+        title: "Her one-liners are decisions.",
+        body: "A text from Maya is the committed position. A Slack thread from Maya is an open question. Owen never confused the two after the first time.",
+        quote: { src: "Owen, capture session #4", when: "May 1, 2026", text: "When Maya texts, write it down. When Maya Slacks, ask one more question." }
+      }
+    ],
+    timeline: [
+      { when: "May 5, 2026", what: "Final handoff conversation. Maya: 'Take six weeks before changing anything. Watch what's actually broken.'" }
+    ]
+  },
+  {
+    id: "hadley",
+    name: "Hadley Lin",
+    role: "External · CRO at Veritone (largest customer)",
+    tags: ["Critical", "Monthly"],
+    summary: "Hadley is your most demanding customer's most demanding executive. Owen treated him as a member of the team, including him in roadmap conversations 30 days before they went public.",
+    patterns: [
+      {
+        title: "Hadley needs to hear it from you first.",
+        body: "Anything that affects Veritone, Hadley hears about from Capacity before it lands in the product. Owen kept a running list of 'tell Hadley' items and reviewed it every Friday.",
+        quote: { src: "Owen, 1:1 with Maya", when: "Feb 14, 2026", text: "If Hadley reads a feature note in our docs before I've told him, we have a Hadley problem for three weeks." }
+      }
+    ],
+    timeline: [
+      { when: "May 6, 2026", what: "Last call with Hadley. Owen told him: 'Devon will be your point of contact starting Monday. Same posture.'" }
+    ]
+  },
+  { id: "kenji", name: "Kenji Park", role: "Staff Eng — engineering partner on CS-eng issues", tags: ["Cross-fn"], summary: "Kenji is the engineer you go to when something is broken in prod and the customer is shouting. Owen earned this relationship by never crying wolf.", patterns: [], timeline: [] },
+  { id: "elena", name: "Elena Vasquez", role: "Director, Customer Operations (your direct report, 4 yrs)", tags: ["Direct report"], summary: "Elena ran 60% of the day-to-day. Owen's note: 'Promote her or lose her by Q3.'", patterns: [], timeline: [] },
+  { id: "dani", name: "Dani Brooks", role: "Eng Lead, Platform", tags: ["Cross-fn"], summary: "Dani makes the platform decisions that ship to your customers. Owen included her in the monthly CS review and credits it with eliminating 'why didn't anyone tell us' calls.", patterns: [], timeline: [] },
+  { id: "rasha", name: "Rasha Aboud", role: "External · Procurement at Northstar Insurance", tags: ["Annual"], summary: "Rasha's calendar is the renewal calendar. Don't be a stranger at Q3.", patterns: [], timeline: [] },
+];
+
+const COMMITMENTS = [
+  { p: "01", urgent: true, title: "Send <em>Priya</em> the Veritone onboarding handoff doc.", to: "Priya Sundaram (VP Sales)", reason: "Owen committed in last 1:1 May 8 — Priya flagged onboarding gaps. Doc is 70% drafted in Owen's Notion.", due: "Mon May 25", dueSub: "3 days late", status: "live" },
+  { p: "02", urgent: true, title: "Decide on <em>tier-consolidation</em> recommendation for Sam.", to: "Sam Chen (COO)", reason: "Owen drafted a 3-tier → 2-tier consolidation. Sam wanted to discuss before Q2 board prep. Draft attached.", due: "Wed May 27", dueSub: "1 day late", status: "live" },
+  { p: "03", urgent: true, title: "Make the Hadley introduction.", to: "Hadley Lin (Veritone CRO)", reason: "Owen has prewritten the email. Devon needs to add a sentence and send. Don't let this slip past Friday.", due: "Fri May 22", dueSub: "this week", status: "warm" },
+  { p: "04", urgent: false, title: "Review the Customer Health Score v3 spec with Dani.", to: "Dani Brooks (Eng)", reason: "Owen has been sitting on Dani's draft for ten days. Devon should read it cold and decide whether to greenlight.", due: "Thu Jun 4", dueSub: "in 13 days", status: "warm" },
+  { p: "05", urgent: false, title: "Elena's <em>promotion</em> conversation.", to: "Elena Vasquez (Director, your report)", reason: "Owen flagged this as the single most important call: 'Promote her or lose her by Q3.' Don't sit on it.", due: "Mon Jun 15", dueSub: "in 24 days", status: "warm" },
+  { p: "06", urgent: false, title: "Q3 renewal cadence with Northstar.", to: "Rasha Aboud (Northstar procurement)", reason: "Owen always starts the Q3 conversation in late June. There is a playbook in his Notion.", due: "Tue Jun 23", dueSub: "in 32 days", status: "cool" },
+  { p: "07", urgent: false, title: "Decide whether to keep the monthly CS-Eng review.", to: "Dani Brooks · Kenji Park", reason: "Owen's recommendation: keep it. Cost is one hour. Caught two regressions before they shipped in Q1.", due: "Open", dueSub: "no due date", status: "cool" },
+  { p: "08", urgent: false, title: "Avian renewal: write the closing email.", to: "Hadley Lin and procurement", reason: "Owen drafted. Devon to add a personal sentence and send.", due: "Already sent", dueSub: "—", status: "closed" },
+];
+
+const SUGGESTIONS = [
+  "How does Owen handle Hadley when Veritone misses an SLA?",
+  "What's the monthly cadence Owen ran with engineering?",
+  "When should I escalate a customer issue to Maya directly?",
+];
+
+const ANSWERS = {
+  "How does Owen handle Hadley when Veritone misses an SLA?": {
+    title: "Tell Hadley before the dashboard does.",
+    body: [
+      "Owen's pattern: when Capacity misses an SLA with Veritone, Hadley hears about it from Owen <em>before</em> Veritone's own monitoring dashboard surfaces it. That means a same-day call, not a same-week email.",
+      "He'd open with the miss, name the cause concretely, and commit to a specific fix-by date. He never promised a root cause within 24 hours — he promised an update within 24 hours.",
+    ],
+    grounding: [
+      { src: "Owen, capture session #5", when: "May 6, 2026", text: "The reason Hadley still trusts us after the October outage is that he heard about it from me 19 minutes before his own alerts went off. He never forgets that." },
+    ],
+  },
+};
+
+// ============ APP ============
+function App() {
+  const [view, setView] = useState("hub");
+  const [relSel, setRelSel] = useState("priya");
+  return (
+    <>
+      <header className="topbar">
+        <div className="brand">
+          <div className="brand-mark">T</div>
+          <div className="brand-name"><em>Threshold</em></div>
+        </div>
+        <nav>
+          <a className={view==="hub"?"active":""} onClick={() => setView("hub")}>Hub</a>
+          <a className={view==="rel"?"active":""} onClick={() => setView("rel")}>Relationships</a>
+          <a className={view==="com"?"active":""} onClick={() => setView("com")}>Commitments</a>
+          <a className={view==="ask"?"active":""} onClick={() => setView("ask")}>Ask Owen</a>
+        </nav>
+        <div className="right">
+          <span>Inheriting Owen B.</span>
+          <div className="av">D</div>
+        </div>
+      </header>
+
+      {view === "hub" && <Hub go={setView} />}
+      {view === "rel" && <Relationships sel={relSel} setSel={setRelSel} back={() => setView("hub")} />}
+      {view === "com" && <Commitments back={() => setView("hub")} />}
+      {view === "ask" && <Ask back={() => setView("hub")} />}
+    </>
+  );
+}
+
+function Hub({ go }) {
+  return (
+    <main className="hub" data-screen-label="01 Day 1 Hub">
+      <section className="greet">
+        <div>
+          <div className="eyebrow">
+            <span className="day">Day 1 of 60</span>
+            <span>Welcome to Capacity · Threshold capture, May 2026</span>
+          </div>
+          <h1>You're inheriting <em>Owen</em>'s role. Here's what he left for you.</h1>
+          <p>Eight weeks of structured capture from your predecessor — six recorded sessions, four written memos, and a ledger of what he was in the middle of when he left. Click anywhere to drill in. Everything has Owen's words behind it.</p>
+        </div>
+        <aside className="handover-card">
+          <div className="h-h">Your handover</div>
+          <div className="pp">
+            <div className="av">{PRED.initials}</div>
+            <div>
+              <h3>{PRED.name}</h3>
+              <p className="sub">{PRED.role}</p>
+            </div>
+          </div>
+          <div className="stats">
+            <div><div>Captured</div><span className="v">11h</span></div>
+            <div><div>Sessions</div><span className="v">6</span></div>
+            <div><div>People</div><span className="v">14</span></div>
+          </div>
+        </aside>
+      </section>
+
+      <div className="sec-label">
+        <span className="num">Four ways in</span>
+        <span>Themed entry points</span>
+        <span className="line"></span>
+      </div>
+
+      <div className="entries">
+        {ENTRIES.map(e => (
+          <div className="entry" key={e.id} onClick={() => {
+            if (e.id === "relationships") go("rel");
+            else if (e.id === "commitments") go("com");
+            else go("ask");
+          }}>
+            <div>
+              <div className="e-num">{e.n}</div>
+              <h3 dangerouslySetInnerHTML={{__html: e.title}} />
+              <p className="desc">{e.desc}</p>
+              <div className="stats">
+                <span><span className="v">{e.a.split(' ')[0]}</span>{e.a.split(' ').slice(1).join(' ')}</span>
+                <span><span className="v">{e.b.split(' ')[0]}</span>{e.b.split(' ').slice(1).join(' ')}</span>
+              </div>
+            </div>
+            <div className="art">{e.glyph}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="from-owen">
+        <div>
+          <div className="quote">Take six weeks before changing anything. Watch what's actually broken. Most of it isn't.</div>
+          <div className="meta">Owen Brewster · last capture session · May 7, 2026 · "Note for whoever comes next"</div>
+        </div>
+        <button className="ask" onClick={() => go("ask")}>Ask Owen something →</button>
+      </div>
+    </main>
+  );
+}
+
+function Relationships({ sel, setSel, back }) {
+  const r = RELATIONSHIPS.find(x => x.id === sel) || RELATIONSHIPS[0];
+  return (
+    <main className="page-2" data-screen-label="02 Relationships">
+      <a className="page-back" onClick={back}>← Hub</a>
+      <header className="page-head">
+        <div>
+          <h1>Fourteen people Owen treated as part of the <em>role</em>.</h1>
+          <p>Four critical. Ten you'll talk to. Click a name to read how Owen worked with them, and what's open between you.</p>
+        </div>
+        <div></div>
+      </header>
+
+      <div className="rel-grid">
+        <div className="rel-list">
+          {RELATIONSHIPS.map(r2 => (
+            <div className={`rel-item ${r2.id === sel ? "active" : ""}`} key={r2.id} onClick={() => setSel(r2.id)}>
+              <div className="rname">{r2.name}</div>
+              <div className="rrole">{r2.role}</div>
+              <div className="rtags">{r2.tags.map(t => <span key={t}>· {t}</span>)}</div>
+            </div>
+          ))}
+        </div>
+
+        <div className="rel-detail">
+          <div className="rd-head">
+            <div>
+              <h3 className="who">How Owen worked with <em>{r.name.split(" ")[0]}</em>.</h3>
+              <p className="role">{r.role}</p>
+            </div>
+            <div className="meta">
+              <div><b>{r.patterns.length}</b> patterns</div>
+              <div><b>{r.timeline.length}</b> recent</div>
+            </div>
+          </div>
+          <p className="rd-summary">{r.summary}</p>
+
+          {r.patterns.map((p, i) => (
+            <div className="pat-block" key={i}>
+              <div className="ph">Pattern · 0{i+1}</div>
+              <h4>{p.title}</h4>
+              <p>{p.body}</p>
+              <blockquote>
+                "{p.quote.text}"
+                <span className="src">{p.quote.src} · {p.quote.when}</span>
+              </blockquote>
+            </div>
+          ))}
+
+          {r.timeline.length > 0 && (
+            <div className="rd-recent">
+              <div className="ph">Last 30 days · open threads</div>
+              <div className="timeline">
+                {r.timeline.map((t, i) => (
+                  <div className="t-item" key={i}>
+                    <div className="when">{t.when}</div>
+                    <p className="what">{t.what}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </main>
+  );
+}
+
+function Commitments({ back }) {
+  return (
+    <main className="page-2" data-screen-label="03 Commitments">
+      <a className="page-back" onClick={back}>← Hub</a>
+      <header className="page-head">
+        <div>
+          <h1>Eleven open <em>commitments</em>. Three due this week.</h1>
+          <p>What Owen promised on your behalf before leaving — with status, deadline, and what he was going to do next. Sorted by urgency, then by stakes.</p>
+        </div>
+      </header>
+
+      <div className="commit-list">
+        <div className="commit-row header">
+          <div>Pri</div>
+          <div>Commitment · who it's to</div>
+          <div>Owen's note</div>
+          <div>Due</div>
+          <div>Status</div>
+        </div>
+        {COMMITMENTS.map(c => (
+          <div className="commit-row" key={c.p}>
+            <div className={`pri ${c.urgent ? "urgent" : ""}`}>{c.p}</div>
+            <div>
+              <h4 className="ttl" dangerouslySetInnerHTML={{__html: c.title}} />
+              <div className="to">to {c.to}</div>
+            </div>
+            <p className="reason">{c.reason}</p>
+            <div className={`due ${c.urgent ? "urgent" : ""}`}>
+              {c.due}
+              <span className="sub">{c.dueSub}</span>
+            </div>
+            <div>
+              <span className={`status-pill ${c.status}`}>
+                {c.status === "live" ? "Live · Late" : c.status === "warm" ? "Live" : c.status === "cool" ? "Pending" : "Closed"}
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </main>
+  );
+}
+
+function Ask({ back }) {
+  const [q, setQ] = useState("");
+  const [submitted, setSubmitted] = useState(null);
+  const inputRef = useRef(null);
+  useEffect(() => { inputRef.current?.focus(); }, []);
+  const ask = (text) => { setQ(text); setSubmitted(text); };
+  const a = submitted ? (ANSWERS[submitted] || ANSWERS["How does Owen handle Hadley when Veritone misses an SLA?"]) : null;
+  return (
+    <main className="ask-page" data-screen-label="04 Ask Owen">
+      <a className="page-back" onClick={back}>← Hub</a>
+      <div style={{fontFamily:"Geist Mono, monospace", fontSize: 11, letterSpacing:"0.14em", textTransform: "uppercase", color: "var(--muted)", marginBottom: 18, display: "flex", gap: 14}}>
+        <span>Ask Owen</span><span>·</span><span>Grounded in 11 hours of capture</span>
+      </div>
+      <h1 className="ask-title">Ask <em>Owen</em> something you can't ask anyone else.</h1>
+
+      <form className="ask-box" onSubmit={(e) => { e.preventDefault(); if (q.trim()) ask(q); }}>
+        <input ref={inputRef} type="text" value={q} onChange={e => setQ(e.target.value)} placeholder="How does Owen handle Hadley when Veritone misses an SLA?" />
+        <button type="submit">Ask</button>
+      </form>
+
+      <div style={{display:"flex", flexWrap:"wrap", gap: 8, marginBottom: 32}}>
+        {SUGGESTIONS.map(s => (
+          <div key={s} onClick={() => ask(s)} style={{
+            padding: "8px 14px", background: "var(--paper)", border: "1px solid var(--rule)",
+            borderRadius: 999, fontFamily: "var(--font-serif)", fontSize: 13,
+            color: "var(--ink-2)", fontStyle: "italic", cursor: "pointer"
+          }}>{s}</div>
+        ))}
+      </div>
+
+      {a && (
+        <div className="answer-block">
+          <p className="q">You asked: <i>"{submitted}"</i></p>
+          <div className="frame">
+            <h3>{a.title}</h3>
+            {a.body.map((p, i) => <p key={i} dangerouslySetInnerHTML={{__html: p}} />)}
+          </div>
+          <div style={{fontFamily:"Geist Mono, monospace", fontSize: 10, letterSpacing:"0.14em", textTransform:"uppercase", color:"var(--muted)", marginBottom: 12}}>Grounded in</div>
+          {a.grounding.map((g, i) => (
+            <div className="ev-card" key={i}>
+              <div className="em">
+                <span className="src">{g.src}</span>
+                <span>{g.when}</span>
+              </div>
+              <blockquote>"{g.text}"</blockquote>
+            </div>
+          ))}
+        </div>
+      )}
+    </main>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("app")).render(<App />);
+</script>
+<template id="agent-onboarding">
+<section data-step="welcome">
+  <div class="sb-eyebrow">Threshold · New install</div>
+  <h1 class="sb-h1">Inherit the <em>job</em>, not just the title.</h1>
+  <p class="sb-lede">Threshold captured your predecessor&#39;s judgment over their notice period and made it queryable, structured by what you&#39;ll face week one.</p>
+  <div class="sb-rows">
+    <div class="sb-row"><span class="k">01</span><div><div class="t">Relationships</div><div class="d">How Owen worked with each of the 14 people on your new team.</div></div></div>
+    <div class="sb-row"><span class="k">02</span><div><div class="t">Decision patterns</div><div class="d">Six recurring patterns — escalate, wait, involve legal.</div></div></div>
+    <div class="sb-row"><span class="k">03</span><div><div class="t">Open commitments</div><div class="d">11 promises he left for you, with status and reasoning.</div></div></div>
+  </div>
+  <div class="sb-actions" style="">
+    <button class="sb-btn" data-next>Open Day 1 hub</button>
+    <button class="sb-skip" data-next>Skip onboarding</button>
+  </div>
+</section>
+<section data-step="perms">
+  <div class="sb-eyebrow">Permissions</div>
+  <h2 class="sb-h2">Two <em>permissions</em> and we're off.</h2>
+  <p class="sb-lede">Granular by surface. Revoke any time.</p>
+  <div class="sb-perm">
+    <div class="sb-perm-ic">⊙</div>
+    <div class="sb-perm-body"><div class="sb-perm-t">Predecessor&#39;s archive</div><div class="sb-perm-d">11 hours of recorded sessions + 4 written memos.</div></div>
+    <button class="sb-perm-allow" data-perm-allow>Allow</button>
+  </div>
+  <div class="sb-perm">
+    <div class="sb-perm-ic">⊙</div>
+    <div class="sb-perm-body"><div class="sb-perm-t">Your inbox</div><div class="sb-perm-d">Match incoming messages to Owen&#39;s open commitments.</div></div>
+    <button class="sb-perm-allow" data-perm-allow>Allow</button>
+  </div>
+  <div class="sb-actions" style="margin-top: 28px;">
+    <button class="sb-btn" data-next>Continue</button>
+    <button class="sb-skip" data-back>Back</button>
+  </div>
+</section>
+<section data-step="live">
+  <div class="sb-eyebrow">✓ Set up</div>
+  <h1 class="sb-h2">I'll <em>fade back</em>. Owen's commitments are in your inbox.</h1>
+  <p class="sb-lede">Open any thread; if Owen left context on it, I&#39;ll surface &quot;How he handled this&quot; in the sidebar.</p>
+  
+  <div class="sb-actions" style="margin-top: 32px;">
+    <button class="sb-btn" data-next>Open inbox</button>
+    <button class="sb-skip" data-restart>Restart</button>
+  </div>
+</section>
+</template>
+<script src="../shared/host-pages.js"></script>
+<script src="../shared/agent-frame.js"></script>
+</body>
+</html>

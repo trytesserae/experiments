@@ -1,0 +1,1753 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Bellwether — What the field knows that HQ doesn't</title>
+<link rel="stylesheet" href="../shared/base.css" />
+<style>
+  :root {
+    --bg: #f0e6cc;
+    --paper: #faf3df;
+    --paper-2: #e2d6b3;
+    --ink: #0e2240;
+    --ink-2: #1c3458;
+    --muted: #6e7588;
+    --rule: rgba(14, 34, 64, 0.16);
+    --rule-soft: rgba(14, 34, 64, 0.08);
+    --accent: #2547a8;
+    --accent-2: #1d3580;
+    --alert: #dc6428;
+    --alert-2: #a8481a;
+    --good: #2f6b3f;
+    --navy: #0e2240;
+    --bone: #f0e6cc;
+    --chip-bg: rgba(14,34,64,0.08);
+    --chip-hover: rgba(14,34,64,0.16);
+    --font-display: "Newsreader", Georgia, serif;
+    --font-serif: "Newsreader", Georgia, serif;
+    --font-sans: "Inter Tight", system-ui, sans-serif;
+  }
+  body { background: var(--bg); color: var(--ink); }
+  #app { min-height: 100vh; }
+
+  /* ===== topbar ===== */
+  .topbar {
+    display: grid; grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 14px 28px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--rule);
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(8px);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-mark {
+    width: 26px; height: 26px;
+    background: var(--navy); color: var(--bone);
+    display: grid; place-items: center;
+    font-family: var(--font-display); font-style: italic; font-size: 14px;
+    border-radius: 4px;
+  }
+  .brand-name { font-family: var(--font-display); font-size: 18px; letter-spacing: -0.005em; }
+  .brand-name em { font-style: italic; color: var(--alert); }
+
+  .view-seg {
+    display: flex; gap: 0;
+    background: rgba(14,34,64,0.06);
+    border-radius: 999px;
+    padding: 3px;
+    justify-self: center;
+  }
+  .view-seg button {
+    padding: 7px 14px;
+    border-radius: 999px;
+    color: var(--muted);
+    font-family: "Inter Tight"; font-size: 12px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .view-seg button .ph {
+    width: 16px; height: 16px;
+    background: rgba(14,34,64,0.1);
+    color: var(--muted);
+    border-radius: 50%;
+    display: grid; place-items: center;
+    font-family: "Geist Mono", monospace; font-size: 9px;
+  }
+  .view-seg button.active {
+    background: var(--paper); color: var(--ink);
+    box-shadow: 0 1px 2px rgba(14,34,64,0.1);
+  }
+  .view-seg button.active .ph { background: var(--accent); color: #fff; }
+
+  .right { justify-self: end; display: flex; align-items: center; gap: 14px;
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase;
+  }
+  .av {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--alert));
+    color: var(--bone); display: grid; place-items: center;
+    font-family: var(--font-display); font-style: italic; font-size: 12px;
+  }
+
+  /* sub-nav within HQ surface */
+  .sub-nav {
+    display: flex; gap: 0;
+    border-bottom: 1px solid var(--rule);
+    padding: 0 28px;
+    background: var(--bg);
+  }
+  .sub-nav button {
+    padding: 14px 16px 12px;
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+  }
+  .sub-nav button.active { color: var(--ink); border-bottom-color: var(--alert); }
+  .sub-nav button:hover:not(.active) { color: var(--ink); }
+  .sub-nav .spacer { flex: 1; }
+  .sub-nav .meta {
+    padding: 14px 0;
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ===== HQ · Synthesis (HERO) ===== */
+  .syn {
+    max-width: 1240px; margin: 0 auto;
+    padding: 32px 40px 96px;
+  }
+  .syn-mast {
+    padding-bottom: 26px;
+    border-bottom: 3px double var(--navy);
+    margin-bottom: 32px;
+  }
+  .syn-mast .row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 16px;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .syn-mast h1 {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: clamp(48px, 5vw, 76px);
+    line-height: 0.98; letter-spacing: -0.025em;
+    margin: 0 0 12px;
+    text-wrap: balance;
+  }
+  .syn-mast h1 em { font-style: italic; color: var(--alert); }
+  .syn-mast .lede {
+    font-family: var(--font-serif); font-size: 18px; line-height: 1.55;
+    color: var(--ink-2); margin: 0; max-width: 700px;
+    text-wrap: pretty;
+  }
+  .syn-mast .lede b {
+    font-style: italic; font-weight: 400;
+    color: var(--alert-2);
+  }
+
+  /* Priorities scorecard */
+  .scorecard {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 36px;
+  }
+  .sc-row {
+    display: grid;
+    grid-template-columns: 28px 1fr 110px 100px 100px;
+    gap: 18px; align-items: center;
+    padding: 14px 22px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .sc-row:last-child { border-bottom: 0; }
+  .sc-row.h {
+    background: var(--paper-2);
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .sc-row .pn {
+    font-family: var(--font-display); font-style: italic;
+    color: var(--accent); font-size: 16px;
+  }
+  .sc-row .pri {
+    font-family: var(--font-display); font-size: 16px;
+    line-height: 1.25; font-weight: 400;
+  }
+  .sc-row .pri em { font-style: italic; color: var(--alert); }
+  .sc-row .w {
+    font-family: "Geist Mono", monospace; font-size: 12px;
+    color: var(--ink);
+  }
+  .signal-bar {
+    height: 8px;
+    background: rgba(14,34,64,0.08);
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+  }
+  .signal-bar .fill {
+    height: 100%;
+    background: var(--accent);
+  }
+  .signal-bar.contra .fill { background: var(--alert); }
+  .signal-bar.warm .fill { background: var(--good); }
+  .signal-bar .marker {
+    position: absolute; top: -3px; bottom: -3px;
+    width: 2px; background: var(--ink);
+  }
+  .sc-row .read {
+    font-family: var(--font-serif); font-style: italic;
+    font-size: 13px; color: var(--muted);
+  }
+  .sc-row .read.contra { color: var(--alert-2); }
+  .sc-row .read.warm { color: var(--good); }
+
+  /* Section block */
+  .syn-section {
+    margin-bottom: 56px;
+  }
+  .ss-h {
+    display: grid; grid-template-columns: 1fr auto;
+    align-items: end;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--ink);
+    margin-bottom: 24px;
+  }
+  .ss-h .lhs {
+    display: flex; align-items: baseline; gap: 16px;
+  }
+  .ss-h .n {
+    font-family: var(--font-display); font-style: italic;
+    font-size: 32px; color: var(--accent);
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .ss-h.contra .n { color: var(--alert); }
+  .ss-h.emerging .n { color: var(--good); }
+  .ss-h h2 {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: 32px; line-height: 1.05; letter-spacing: -0.02em;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .ss-h h2 em { font-style: italic; }
+  .ss-h.contra h2 em { color: var(--alert); }
+  .ss-h .ct {
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  .signal-card {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 22px 24px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.15s;
+    display: grid; grid-template-columns: 1fr 240px; gap: 32px;
+  }
+  .signal-card:hover { border-color: var(--accent); }
+  .signal-card.contra:hover { border-color: var(--alert); }
+  .signal-card .left .meta-row {
+    display: flex; gap: 12px; align-items: center;
+    margin-bottom: 8px;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .signal-card .left .meta-row .lk {
+    color: var(--accent);
+  }
+  .signal-card .left .meta-row.contra .lk { color: var(--alert); }
+  .signal-card .left .meta-row .lk b {
+    border-bottom: 1px solid currentColor;
+    font-weight: 500;
+  }
+  .signal-card h3 {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: 26px; line-height: 1.15; letter-spacing: -0.015em;
+    margin: 0 0 10px;
+    text-wrap: balance;
+  }
+  .signal-card h3 em { font-style: italic; color: var(--alert); }
+  .signal-card .judgment {
+    font-family: var(--font-serif); font-size: 16px; line-height: 1.55;
+    color: var(--ink-2); margin: 0 0 16px;
+    max-width: 580px;
+    text-wrap: pretty;
+  }
+  .signal-card .judgment em { font-style: italic; color: var(--alert-2); }
+  .signal-card .reps {
+    display: flex; gap: 6px; flex-wrap: wrap;
+  }
+  .signal-card .reps .rep {
+    padding: 5px 10px;
+    background: rgba(14,34,64,0.06);
+    border-radius: 999px;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .signal-card .reps .rep .rk { color: var(--muted); margin-right: 6px; }
+
+  .signal-card .right {
+    border-left: 1px solid var(--rule);
+    padding-left: 28px;
+    align-self: start;
+  }
+  .signal-card .right .q-lbl {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 6px;
+  }
+  .signal-card .right blockquote {
+    font-family: var(--font-display); font-style: italic;
+    font-size: 17px; line-height: 1.4;
+    margin: 0; color: var(--ink);
+    border-left: 2px solid var(--accent);
+    padding-left: 14px;
+    letter-spacing: -0.005em;
+  }
+  .signal-card.contra .right blockquote { border-left-color: var(--alert); }
+  .signal-card .right .who {
+    margin-top: 10px;
+    font-family: "Geist Mono", monospace; font-size: 9px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* Tiny geo map */
+  .geo {
+    display: flex; align-items: center; gap: 12px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--rule);
+  }
+  .geo-lbl {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .geo .pills { display: flex; gap: 4px; }
+  .geo .gp {
+    padding: 3px 8px;
+    background: var(--ink);
+    color: var(--bone);
+    border-radius: 999px;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.08em;
+  }
+  .geo .gp .ct { color: var(--alert); margin-left: 4px; font-weight: 500; }
+  .geo .gp.contra { background: var(--alert); color: #fff; }
+  .geo .gp.contra .ct { color: #fff; }
+
+  /* Bottom of HQ page */
+  .syn-foot {
+    margin-top: 56px;
+    padding-top: 28px;
+    border-top: 3px double var(--navy);
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--font-serif); font-style: italic;
+    color: var(--muted); font-size: 14px;
+  }
+  .syn-foot .actions { display: flex; gap: 12px; }
+  .syn-foot .actions button {
+    padding: 8px 14px;
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    background: rgba(14,34,64,0.08);
+    border-radius: 999px;
+    color: var(--ink); font-style: normal;
+  }
+  .syn-foot .actions button.primary {
+    background: var(--navy); color: var(--bone);
+  }
+
+  /* ===== Priorities setup ===== */
+  .ps {
+    max-width: 1080px; margin: 0 auto;
+    padding: 40px 40px 96px;
+  }
+  .ps h1 {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: 48px; letter-spacing: -0.02em; line-height: 1.02;
+    margin: 0 0 12px;
+    text-wrap: balance;
+  }
+  .ps h1 em { font-style: italic; color: var(--alert); }
+  .ps .lede {
+    font-family: var(--font-serif); font-size: 17px; line-height: 1.55;
+    color: var(--ink-2); margin: 0 0 36px; max-width: 600px;
+  }
+  .ps-list { border-top: 1px solid var(--rule); }
+  .ps-row {
+    display: grid;
+    grid-template-columns: 28px 1fr 320px 90px 24px;
+    gap: 20px; align-items: start;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .ps-row .pn {
+    font-family: var(--font-display); font-style: italic;
+    font-size: 18px; color: var(--accent);
+    padding-top: 4px;
+  }
+  .ps-row input.title {
+    font-family: var(--font-display); font-size: 22px;
+    border-bottom: 1px solid transparent; padding: 4px 0;
+    outline: none; width: 100%;
+  }
+  .ps-row input.title:focus { border-bottom-color: var(--alert); }
+  .ps-row .crit {
+    font-family: var(--font-serif); font-size: 13px; color: var(--muted);
+    font-style: italic;
+    margin-top: 4px;
+    line-height: 1.45;
+  }
+  .ps-row .targets {
+    font-family: var(--font-serif); font-size: 14px; color: var(--ink-2);
+    padding-top: 4px;
+  }
+  .ps-row .targets .lbl {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 4px;
+  }
+  .ps-row .targets .geo-row { display: flex; gap: 5px; flex-wrap: wrap; }
+  .ps-row .targets .geo-row .g {
+    padding: 3px 8px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.08em;
+  }
+  .ps-row .targets .geo-row .g.on { background: var(--ink); color: var(--bone); border-color: var(--ink); }
+  .ps-row .weight {
+    display: flex; align-items: baseline; gap: 6px;
+    padding-top: 4px;
+  }
+  .ps-row .weight .v {
+    font-family: var(--font-display); font-size: 28px;
+    color: var(--ink); letter-spacing: -0.01em;
+  }
+  .ps-row .weight .pct { font-family: "Geist Mono", monospace; font-size: 12px; color: var(--muted); }
+  .ps-row .x { color: var(--muted); padding-top: 8px; opacity: 0; }
+  .ps-row:hover .x { opacity: 0.5; }
+  .ps-foot {
+    margin-top: 24px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .ps-foot .total {
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .ps-foot .total .n {
+    font-family: var(--font-display); font-size: 32px;
+    color: var(--good); letter-spacing: -0.01em;
+    margin-right: 6px;
+  }
+  .ps-foot button {
+    padding: 12px 18px;
+    background: var(--navy); color: var(--bone);
+    border-radius: 4px;
+    font-family: "Inter Tight"; font-size: 13px; font-weight: 500;
+  }
+
+  /* ===== Calibration ===== */
+  .cal {
+    max-width: 1080px; margin: 0 auto;
+    padding: 40px 40px 96px;
+  }
+  .cal h1 {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: 48px; letter-spacing: -0.025em; line-height: 1.02;
+    margin: 0 0 12px;
+    text-wrap: balance;
+  }
+  .cal h1 em { font-style: italic; color: var(--alert); }
+  .cal .lede {
+    font-family: var(--font-serif); font-size: 17px; line-height: 1.55;
+    color: var(--ink-2); margin: 0 0 36px; max-width: 620px;
+    text-wrap: pretty;
+  }
+  .cal-row {
+    display: grid;
+    grid-template-columns: 28px 1fr 1fr 1fr 140px;
+    gap: 20px; align-items: center;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .cal-row.h {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted);
+    padding: 8px 0 12px;
+  }
+  .cal-row .pn {
+    font-family: var(--font-display); font-style: italic;
+    color: var(--accent); font-size: 18px;
+  }
+  .cal-row .ttl {
+    font-family: var(--font-display); font-size: 19px;
+    line-height: 1.25; letter-spacing: -0.005em;
+  }
+  .cal-row .stack {
+    font-family: "Geist Mono", monospace; font-size: 13px;
+    color: var(--ink);
+  }
+  .cal-row .stack .lbl {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase;
+    display: block; margin-bottom: 4px;
+  }
+  .cal-row .bar {
+    height: 10px; background: rgba(14,34,64,0.08);
+    border-radius: 2px; overflow: hidden;
+    margin-top: 4px;
+  }
+  .cal-row .bar .fill { height: 100%; background: var(--accent); }
+  .cal-row .bar.contra .fill { background: var(--alert); }
+  .cal-row .read {
+    font-family: var(--font-serif); font-style: italic;
+    font-size: 13px; line-height: 1.4;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+  .cal-row .read.up { color: var(--good); }
+  .cal-row .read.down { color: var(--alert-2); }
+  .cal-row .nudge {
+    padding: 8px 12px;
+    background: rgba(220, 100, 40, 0.12);
+    border: 1px solid var(--alert);
+    border-radius: 4px;
+    font-family: var(--font-serif); font-style: italic;
+    font-size: 13px; line-height: 1.35;
+    color: var(--alert-2);
+  }
+
+  /* ===== Drill modal ===== */
+  .drill-overlay {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(14, 34, 64, 0.65);
+    backdrop-filter: blur(6px);
+    display: grid; place-items: center;
+    padding: 40px;
+    animation: fade 0.2s;
+  }
+  @keyframes fade { from { opacity: 0; } }
+  .drill {
+    background: var(--bg);
+    border-radius: 8px;
+    max-width: 900px; width: 100%;
+    max-height: 88vh; overflow: auto;
+  }
+  .drill-h {
+    padding: 22px 28px;
+    background: var(--navy); color: var(--bone);
+    border-radius: 8px 8px 0 0;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .drill-h h3 {
+    font-family: var(--font-display); font-size: 22px;
+    font-weight: 400; margin: 0; letter-spacing: -0.01em;
+  }
+  .drill-h h3 em { font-style: italic; color: var(--alert); }
+  .drill-h .x { color: rgba(240, 230, 204, 0.5); font-size: 22px; padding: 4px; }
+  .drill-body { padding: 28px; }
+  .drill-meta {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    padding: 18px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    margin-bottom: 24px;
+  }
+  .drill-meta .item .k {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 4px;
+  }
+  .drill-meta .item .v {
+    font-family: var(--font-display); font-size: 24px;
+    letter-spacing: -0.01em;
+  }
+  .drill-meta .item .v.alert { color: var(--alert); font-style: italic; }
+  .drill-meta .item .sub {
+    font-family: var(--font-serif); font-style: italic;
+    font-size: 13px; color: var(--muted); margin-top: 2px;
+  }
+
+  .obs-list {
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .obs {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 14px 18px;
+    border-radius: 4px;
+  }
+  .obs .oh {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 8px;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .obs .oh .who { color: var(--ink); font-weight: 500; }
+  .obs .oh .geo { color: var(--accent); }
+  .obs blockquote {
+    margin: 0;
+    font-family: var(--font-serif); font-size: 15px; line-height: 1.5;
+    color: var(--ink);
+    border-left: 2px solid var(--accent);
+    padding-left: 12px;
+  }
+  .obs.contra blockquote { border-left-color: var(--alert); }
+
+  /* ====================================
+     PHONE FRAMES (rep & manager)
+     ==================================== */
+  .phones-stage {
+    background: linear-gradient(180deg, var(--bg) 0%, var(--paper-2) 100%);
+    min-height: calc(100vh - 65px);
+    padding: 40px 24px 80px;
+  }
+  .phones-head {
+    max-width: 1100px; margin: 0 auto 36px;
+  }
+  .phones-head .eyebrow {
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--alert); margin-bottom: 16px;
+  }
+  .phones-head h1 {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: clamp(40px, 4.4vw, 56px);
+    line-height: 1.02; letter-spacing: -0.025em;
+    margin: 0 0 12px;
+    text-wrap: balance;
+  }
+  .phones-head h1 em { font-style: italic; color: var(--alert); }
+  .phones-head p {
+    font-family: var(--font-serif); font-size: 17px; line-height: 1.55;
+    color: var(--ink-2); margin: 0; max-width: 700px;
+    text-wrap: pretty;
+  }
+
+  .phones-row {
+    max-width: 1240px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+  }
+  .phone-col {
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .phone-cap {
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 14px;
+    text-align: center;
+  }
+  .phone-cap .n {
+    color: var(--accent);
+    font-family: var(--font-display); font-style: italic;
+    font-size: 18px;
+    display: block;
+    margin-bottom: 2px;
+  }
+  .phone {
+    width: 320px;
+    background: #1a1a1a;
+    border-radius: 38px;
+    padding: 12px;
+    box-shadow: 0 24px 60px rgba(14,34,64,0.25), 0 4px 8px rgba(14,34,64,0.1);
+    position: relative;
+  }
+  .phone::before {
+    content: "";
+    position: absolute;
+    top: 14px; left: 50%; transform: translateX(-50%);
+    width: 84px; height: 22px;
+    background: #1a1a1a;
+    border-radius: 14px;
+    z-index: 2;
+  }
+  .phone-screen {
+    background: var(--paper);
+    border-radius: 28px;
+    overflow: hidden;
+    aspect-ratio: 9 / 19.5;
+    position: relative;
+  }
+  .phone-status {
+    height: 44px;
+    background: var(--paper);
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 24px 0;
+    font-family: "Geist Mono", monospace; font-size: 12px;
+    color: var(--ink); font-weight: 500;
+    position: relative;
+    z-index: 1;
+  }
+  .phone-content {
+    padding: 16px 18px 24px;
+    height: calc(100% - 44px);
+    overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+
+  /* Rep: daily prompt */
+  .rep-prompt .top {
+    display: flex; gap: 10px; align-items: center; margin-bottom: 18px;
+  }
+  .rep-prompt .top .av-mini {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--navy); color: var(--bone);
+    display: grid; place-items: center;
+    font-family: var(--font-display); font-style: italic; font-size: 14px;
+  }
+  .rep-prompt .top .grp {
+    flex: 1;
+  }
+  .rep-prompt .top .nm {
+    font-family: "Inter Tight"; font-size: 13px; font-weight: 500;
+    color: var(--ink);
+  }
+  .rep-prompt .top .when {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    color: var(--muted); letter-spacing: 0.06em;
+  }
+  .rep-prompt h2 {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: 22px; line-height: 1.2; letter-spacing: -0.005em;
+    margin: 0 0 14px;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  .rep-prompt h2 em { font-style: italic; color: var(--alert); }
+  .rep-prompt .ans {
+    flex: 1;
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-family: var(--font-serif); font-size: 15px; line-height: 1.45;
+    color: var(--ink-2);
+    overflow: hidden;
+  }
+  .rep-prompt .ans .typed {
+    color: var(--ink);
+  }
+  .rep-prompt .ans .cursor {
+    display: inline-block; width: 1px; height: 14px;
+    background: var(--ink); vertical-align: middle;
+    margin-left: 1px;
+    animation: blink 1s infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  .rep-prompt .ans .stamp {
+    margin-top: 8px;
+    font-family: "Geist Mono", monospace; font-size: 9px;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .rep-prompt .actions {
+    margin-top: 14px;
+    display: flex; gap: 8px;
+  }
+  .rep-prompt .actions button {
+    flex: 1;
+    padding: 12px;
+    border-radius: 12px;
+    font-family: "Inter Tight"; font-size: 13px; font-weight: 500;
+  }
+  .rep-prompt .actions .send {
+    background: var(--alert); color: #fff;
+  }
+  .rep-prompt .actions .skip {
+    background: rgba(14,34,64,0.06); color: var(--muted);
+  }
+  .rep-prompt .voice {
+    margin-top: 12px;
+    padding: 10px 12px;
+    background: rgba(14,34,64,0.04);
+    border-radius: 12px;
+    display: flex; align-items: center; gap: 10px;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .rep-prompt .voice .mic {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--alert); color: #fff;
+    display: grid; place-items: center;
+    font-size: 12px;
+  }
+
+  /* Rep: NBA card */
+  .rep-nba .h {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 12px;
+    display: flex; justify-content: space-between;
+  }
+  .rep-nba .h .live {
+    color: var(--good);
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .rep-nba .h .live::before {
+    content: ""; width: 6px; height: 6px;
+    background: var(--good); border-radius: 50%;
+  }
+  .rep-nba .acct {
+    background: var(--navy); color: var(--bone);
+    padding: 14px 16px; border-radius: 12px;
+    margin-bottom: 12px;
+  }
+  .rep-nba .acct .nm {
+    font-family: var(--font-display); font-size: 19px;
+    font-weight: 400; margin: 0 0 4px; letter-spacing: -0.005em;
+  }
+  .rep-nba .acct .sub {
+    font-family: var(--font-serif); font-style: italic;
+    font-size: 12px; color: rgba(240, 230, 204, 0.65);
+    margin: 0;
+  }
+  .rep-nba .focus {
+    background: rgba(220, 100, 40, 0.12);
+    border: 1px solid var(--alert);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+  .rep-nba .focus .lbl {
+    font-family: "Geist Mono", monospace; font-size: 9px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--alert); margin-bottom: 6px;
+  }
+  .rep-nba .focus .lbl b { background: var(--alert); color: #fff; padding: 1px 5px; border-radius: 2px; }
+  .rep-nba .focus h3 {
+    font-family: var(--font-display); font-size: 17px;
+    line-height: 1.25; letter-spacing: -0.005em;
+    margin: 0 0 6px;
+    color: var(--ink);
+  }
+  .rep-nba .focus h3 em { font-style: italic; color: var(--alert); }
+  .rep-nba .focus p {
+    font-family: var(--font-serif); font-size: 13px;
+    line-height: 1.4; color: var(--ink-2);
+    margin: 0;
+  }
+  .rep-nba .stat-row {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .rep-nba .stat {
+    background: #fff; border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .rep-nba .stat .v {
+    font-family: var(--font-display); font-size: 20px;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .rep-nba .stat .v em { color: var(--alert); font-style: italic; }
+  .rep-nba .stat .k {
+    font-family: "Geist Mono", monospace; font-size: 9px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .rep-nba .history {
+    background: rgba(14,34,64,0.04);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-family: var(--font-serif); font-size: 12px; line-height: 1.4;
+    color: var(--ink-2);
+    font-style: italic;
+    margin-bottom: 10px;
+  }
+  .rep-nba .history .lbl {
+    font-family: "Geist Mono", monospace; font-size: 9px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 4px;
+    font-style: normal;
+  }
+  .rep-nba .check {
+    margin-top: auto;
+    padding: 13px;
+    background: var(--alert); color: #fff;
+    border-radius: 12px;
+    font-family: "Inter Tight"; font-size: 13px; font-weight: 500;
+    text-align: center;
+  }
+
+  /* Rep: Friday feedback */
+  .rep-fri .h {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 14px;
+  }
+  .rep-fri .hero {
+    background: linear-gradient(135deg, var(--alert) 0%, var(--alert-2) 100%);
+    color: #fff;
+    padding: 18px 16px;
+    border-radius: 14px;
+    margin-bottom: 14px;
+  }
+  .rep-fri .hero .badge {
+    display: inline-block;
+    padding: 3px 8px;
+    background: rgba(255,255,255,0.18);
+    border-radius: 999px;
+    font-family: "Geist Mono", monospace; font-size: 9px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .rep-fri .hero h3 {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: 22px; line-height: 1.2; letter-spacing: -0.01em;
+    margin: 0 0 10px;
+  }
+  .rep-fri .hero h3 em { font-style: italic; }
+  .rep-fri .hero p {
+    font-family: var(--font-serif); font-style: italic;
+    font-size: 13px; line-height: 1.4;
+    color: rgba(255,255,255,0.85);
+    margin: 0;
+  }
+  .rep-fri .quote {
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--alert);
+    border-radius: 0 12px 12px 0;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+  .rep-fri .quote blockquote {
+    font-family: var(--font-serif); font-style: italic;
+    font-size: 13px; line-height: 1.5;
+    margin: 0;
+    color: var(--ink);
+  }
+  .rep-fri .quote .src {
+    margin-top: 6px;
+    font-family: "Geist Mono", monospace; font-size: 9px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .rep-fri .what-next {
+    background: var(--paper-2);
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .rep-fri .what-next .lbl {
+    font-family: "Geist Mono", monospace; font-size: 9px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 6px;
+  }
+  .rep-fri .what-next p {
+    font-family: var(--font-serif); font-size: 13px; line-height: 1.45;
+    margin: 0; color: var(--ink-2);
+  }
+  .rep-fri .what-next b { color: var(--ink); font-style: italic; font-weight: 400; }
+
+  /* manager rollup (within phones stage, but full-width) */
+  .mgr {
+    max-width: 1080px; margin: 32px auto 0;
+    padding: 0 16px;
+  }
+  .mgr-card {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 26px 30px;
+    margin-top: 36px;
+  }
+  .mgr-card .h {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 18px;
+  }
+  .mgr-card h3 {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: 24px; letter-spacing: -0.015em;
+    margin: 0;
+  }
+  .mgr-card h3 em { font-style: italic; color: var(--alert); }
+  .mgr-card .meta {
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .mgr-card .grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+  }
+  .mgr-card .item .k {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 4px;
+  }
+  .mgr-card .item .v {
+    font-family: var(--font-display); font-size: 28px;
+    letter-spacing: -0.015em;
+  }
+  .mgr-card .item .v em { color: var(--alert); font-style: italic; }
+  .mgr-card .item .sub {
+    font-family: var(--font-serif); font-style: italic;
+    font-size: 13px; color: var(--muted); margin-top: 2px;
+    line-height: 1.35;
+  }
+
+  /* responsive */
+  @media (max-width: 900px) {
+    .topbar { grid-template-columns: 1fr auto; }
+    .view-seg { display: none; }
+    .sub-nav { flex-wrap: wrap; padding: 0 16px; }
+    .syn { padding: 24px 16px 80px; }
+    .signal-card { grid-template-columns: 1fr; }
+    .signal-card .right { border-left: 0; padding-left: 0; padding-top: 16px; border-top: 1px solid var(--rule); }
+    .phones-row { grid-template-columns: 1fr; gap: 24px; }
+    .phone { width: 100%; max-width: 320px; margin: 0 auto; }
+    .sc-row { grid-template-columns: 24px 1fr 80px; gap: 8px; }
+    .sc-row .signal-bar, .sc-row .read { display: none; }
+    .mgr-card .grid { grid-template-columns: 1fr 1fr; }
+    .drill-meta { grid-template-columns: 1fr 1fr; }
+    .ps-row { grid-template-columns: 1fr; gap: 8px; }
+    .cal-row { grid-template-columns: 1fr; gap: 8px; }
+  }
+</style>
+<link rel="stylesheet" href="../shared/agent-frame.css" />
+</head>
+<body
+  data-agent-name="Bellwether"
+  data-agent-mark="B"
+  data-host-tab="Bluepeak CRM — Kroger #1142"
+  data-host-url="bluepeak.lightning.force.com/r/Account/001G0/view"
+  data-accent="#dc6428"
+  data-sb-bg="#FAF3DF">
+<div id="app"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+// =========== FIXTURES ===========
+const COMPANY = "Bluepeak Beverages";
+const HQ_USER = "Lana Reyes · Chief Commercial Officer";
+const MGR_USER = "Marcus Liu · Southeast Region";
+const REP_USER = "Jess Park · ATL territory";
+
+const PRIORITIES = [
+  { n: "01", title: "Drive trial of <em>Brisk Lemonade</em> in 5 priority chains.", crit: "Trial purchase by 8% of shoppers in tracked stores by Jun 30.", weight: 30, geos: ["SE","TX","CA","NE"] },
+  { n: "02", title: "Increase shelf facings for core SKUs in c-stores.", crit: "+1.2 facings/door avg across 7-Eleven, Wawa, Circle K.", weight: 25, geos: ["All"] },
+  { n: "03", title: "Win back lost door count in Southeast.", crit: "Recover 240 doors lost in Q1; target net +60 doors.", weight: 20, geos: ["SE"] },
+  { n: "04", title: "Pilot cold-vault placement in 50 stores.", crit: "Measurable 1.5x+ lift over ambient placement.", weight: 15, geos: ["TX","SE","NE"] },
+  { n: "05", title: "Reduce out-of-stocks on top 10 SKUs by 30%.", crit: "OOS rate <4% across Kroger, Albertsons, Publix.", weight: 10, geos: ["All"] },
+];
+
+const SUPPORTING = [
+  {
+    id: "s1",
+    p: 1,
+    pLabel: "Priority 01 · Brisk Lemonade trial",
+    title: "<em>23 reps</em> in the Southeast reported shoppers asking for Brisk Lemonade samples this week.",
+    judgment: "Customer pull is real, concentrated in the Southeast, and the request language matches the campaign positioning. Of those 23 observations, 18 named the product by name — meaning the marketing landed before the SKU did. Sampling allocation should follow the demand.",
+    reps: [
+      {r: "JP", terr: "ATL"}, {r: "DM", terr: "MIA"}, {r: "RK", terr: "CLT"}, {r: "ST", terr: "NSH"}, {r: "+ 19", terr: "more"}
+    ],
+    geos: [{r: "Southeast", c: 23}, {r: "Texas", c: 4}, {r: "California", c: 2}],
+    quote: "A guy at the Buckhead Publix asked me if we had 'that pink lemonade thing' from the Instagram ad. I had to tell him no, not yet.",
+    who: "Jess Park · ATL · Tue 11:14am",
+    obs: [
+      { who: "Jess Park", geo: "ATL · Publix", when: "Tue May 19", text: "Three different shoppers at the Buckhead Publix this morning asked about 'the new pink lemonade' from the Instagram ads. We don't have it stocked yet." },
+      { who: "Devon McKee", geo: "MIA · 7-Eleven", when: "Mon May 18", text: "Same question at two 7-Elevens. Customers are walking past our shelf and asking the clerks — clerks are saying they 'haven't gotten it.'" },
+      { who: "Rae Khoury", geo: "CLT · Wawa", when: "Wed May 20", text: "Wawa Charlotte: a regional buyer told me they'd carry Brisk Lemonade if we got it to them by Memorial Day. I told him I'd come back with an answer." },
+      { who: "Sasha Tully", geo: "NSH · Kroger", when: "Thu May 21", text: "Kroger Nashville: their beverage merchandiser cold-asked me if we had any 'lemonade-style' new SKUs. The ad must be working in their market." },
+    ],
+  },
+  {
+    id: "s2",
+    p: 4,
+    pLabel: "Priority 04 · Cold-vault pilot",
+    title: "Cold-vault pilots in <em>28 stores</em> are showing a <em>2.1x lift</em> over ambient placement.",
+    judgment: "Better than the 1.5x target. Two reps independently noted that the lift is stronger in stores that paired cold-vault placement with an end-cap. This isn't a placement story alone — it's a placement plus visibility story.",
+    reps: [{r: "MM", terr: "AUS"}, {r: "JP", terr: "ATL"}, {r: "DM", terr: "MIA"}, {r: "+ 25", terr: "more"}],
+    geos: [{r: "Texas", c: 12}, {r: "Southeast", c: 11}, {r: "Northeast", c: 5}],
+    quote: "The cold-vault story is real but only when we get the end-cap. Cold without end-cap is just refrigerated invisibility.",
+    who: "Marisol Mendez · AUS · Wed 4:42pm",
+    obs: [
+      { who: "Marisol Mendez", geo: "AUS · HEB", when: "Wed May 20", text: "Two HEB pilots up 2.3x. The third (no end-cap) up only 1.1x. End-cap matters more than the vault itself." },
+    ],
+  },
+];
+
+const CONTRADICTING = [
+  {
+    id: "c1",
+    p: null,
+    pLabel: "Not in your top 5",
+    title: "<em>47 reps</em> across all regions reported shoppers asking for a <em>sparkling</em> option this week. We don't have one.",
+    judgment: "This came up in 47 separate observations across 5 regions in one week — the highest count of any unprompted theme in Q2. Fourteen of those mentioned <em>Hibiscus Fizz</em>, the competitor SKU launched last month at $1.99. Sparkling is not in your stated priorities. This is the largest priority/signal gap in the synthesis.",
+    reps: [{r: "ZT", terr: "SF"}, {r: "AH", terr: "PHL"}, {r: "JP", terr: "ATL"}, {r: "+ 44", terr: "more"}],
+    geos: [{r: "California", c: 18, contra: true}, {r: "Northeast", c: 12, contra: true}, {r: "Southeast", c: 8, contra: true}, {r: "Texas", c: 6, contra: true}, {r: "Midwest", c: 3, contra: true}],
+    quote: "Lady in line asked me — straight out, in the middle of a stock check — 'do y'all do sparkling? My kid loves the Hibiscus thing.' Fourth time this week.",
+    who: "Zara Tanaka · SF · Fri 9:21am",
+    obs: [
+      { who: "Zara Tanaka", geo: "SF · Whole Foods", when: "Fri May 22", text: "Fourth shopper this week asking if we have a sparkling line. Two specifically mentioned Hibiscus Fizz." },
+      { who: "Aria Hassan", geo: "PHL · Wegmans", when: "Wed May 20", text: "Wegmans beverage buyer asked if we have sparkling on the roadmap. He's evaluating Hibiscus Fizz for a Q3 plan. We may lose a slot." },
+      { who: "Jess Park", geo: "ATL · Kroger", when: "Thu May 21", text: "Same question at Kroger Brookhaven. Customer specifically: 'I'd buy yours but you don't have sparkling.'" },
+    ],
+  },
+  {
+    id: "c2",
+    p: 3,
+    pLabel: "Priority 03 · Southeast door count",
+    title: "Door count in the Southeast actually <em>grew</em> this week. The real issue isn't new doors — it's repeat orders.",
+    judgment: "Eleven reps in the Southeast surfaced this independently. We added 23 net new doors in the region in May. But average reorder velocity dropped 14% across the same set of accounts. The priority was framed as 'win back lost doors' — the field is telling us we won the doors back and are losing them again on the second sale.",
+    reps: [{r: "JP", terr: "ATL"}, {r: "DM", terr: "MIA"}, {r: "ST", terr: "NSH"}, {r: "+ 8", terr: "more"}],
+    geos: [{r: "Southeast", c: 11, contra: true}],
+    quote: "We're getting back into stores. We're not getting reorders. The problem moved.",
+    who: "Devon McKee · MIA · Mon 3:14pm",
+    obs: [],
+  },
+];
+
+const EMERGING = [
+  {
+    id: "e1",
+    p: null,
+    pLabel: "Cross-region pattern",
+    title: "Kroger is doing quiet shelf-resets that favor <em>private label</em>. Spotted in TX, GA, FL.",
+    judgment: "Three reps independently flagged shelf-reset activity at Kroger in different markets. Pattern: private-label beverages moving to eye-level; branded SKUs (us and competitors) shifting down or to less-visible shelves. Not yet at scale, but if this is corporate-driven, the impact compounds across 2,750 stores.",
+    reps: [{r: "SR", terr: "DAL"}, {r: "JP", terr: "ATL"}, {r: "TG", terr: "ORL"}],
+    geos: [{r: "Texas", c: 1}, {r: "Georgia", c: 1}, {r: "Florida", c: 1}],
+    quote: "Dallas Kroger reset on Tuesday. Their private-label is now eye-level where we used to be. Looked corporate, not local.",
+    who: "Sam Ríos · DAL · Tue 8:02pm",
+    obs: [],
+  },
+  {
+    id: "e2",
+    p: null,
+    pLabel: "Cross-region pattern",
+    title: "Albertsons is installing in-aisle digital screens. Ad inventory may be opening.",
+    judgment: "Five reps in Albertsons-region stores noted new in-aisle screen installations. Two reps spoke to category managers who mentioned the chain is finalizing an ad-inventory program for Q3. This may be a paid placement opportunity we should evaluate before the trade-spend ask gets locked in.",
+    reps: [{r: "MM", terr: "AUS"}, {r: "TG", terr: "DEN"}, {r: "+ 3", terr: "more"}],
+    geos: [{r: "Texas", c: 2}, {r: "Mountain", c: 2}, {r: "Northwest", c: 1}],
+    quote: "Their category manager floated 'ad inventory' twice in the same conversation. Felt like a soft pitch for trade-spend dollars on a new program.",
+    who: "Marisol Mendez · AUS · Thu 1:48pm",
+    obs: [],
+  },
+];
+
+const ALL_SIGNALS = [...SUPPORTING, ...CONTRADICTING, ...EMERGING];
+
+// =========== APP ===========
+function App() {
+  const [view, setView] = useState("hq"); // hq | rep | mgr
+  const [hqTab, setHqTab] = useState("synthesis"); // synthesis | priorities | calibration
+  const [drillId, setDrillId] = useState(null);
+
+  return (
+    <>
+      <header className="topbar">
+        <div className="brand">
+          <div className="brand-mark">B</div>
+          <div className="brand-name"><em>Bellwether</em></div>
+        </div>
+        <div className="view-seg">
+          <button className={view === "hq" ? "active" : ""} onClick={() => setView("hq")}>
+            <span className="ph">1</span> HQ view
+          </button>
+          <button className={view === "mgr" ? "active" : ""} onClick={() => setView("mgr")}>
+            <span className="ph">2</span> Regional manager
+          </button>
+          <button className={view === "rep" ? "active" : ""} onClick={() => setView("rep")}>
+            <span className="ph">3</span> Field rep
+          </button>
+        </div>
+        <div className="right">
+          <span>{COMPANY}</span>
+          <div className="av">{view === "hq" ? "L" : view === "mgr" ? "M" : "J"}</div>
+        </div>
+      </header>
+
+      {view === "hq" && (
+        <>
+          <nav className="sub-nav">
+            <button className={hqTab === "synthesis" ? "active" : ""} onClick={() => setHqTab("synthesis")}>Monday synthesis</button>
+            <button className={hqTab === "priorities" ? "active" : ""} onClick={() => setHqTab("priorities")}>Priorities</button>
+            <button className={hqTab === "calibration" ? "active" : ""} onClick={() => setHqTab("calibration")}>End-of-quarter calibration</button>
+            <div className="spacer"></div>
+            <div className="meta">For {HQ_USER.split(" · ")[0]} · Wk 21, 2026</div>
+          </nav>
+          {hqTab === "synthesis" && <HQSynthesis onDrill={setDrillId} />}
+          {hqTab === "priorities" && <Priorities />}
+          {hqTab === "calibration" && <Calibration />}
+        </>
+      )}
+
+      {view === "rep" && <RepView />}
+      {view === "mgr" && <ManagerView onDrill={setDrillId} />}
+
+      {drillId && <Drill id={drillId} onClose={() => setDrillId(null)} />}
+    </>
+  );
+}
+
+// ====== HQ : SYNTHESIS (HERO) ======
+function HQSynthesis({ onDrill }) {
+  return (
+    <main className="syn" data-screen-label="01 Monday synthesis (HQ)">
+      <header className="syn-mast">
+        <div className="row">
+          <span>Volume II · Issue 21 of 52</span>
+          <span>Monday, May 25, 2026 · 7:02am ET</span>
+          <span>For Lana Reyes · CCO</span>
+        </div>
+        <h1>What your field saw last week that you should <em>act on</em> this week.</h1>
+        <p className="lede">
+          Read by Tuesday. <b>One thing supports your priorities and is bigger than you think.</b> One thing contradicts them in a way that needs a call on. One emerging pattern across regions has 3+ field signals and is not yet in your stated priorities. Total: <b>149 rep observations</b> across <b>34 reps</b> in <b>5 regions</b>, distilled to six findings.
+        </p>
+      </header>
+
+      {/* Priority scorecard */}
+      <div className="scorecard">
+        <div className="sc-row h">
+          <div></div>
+          <div>Your priority</div>
+          <div>Weight</div>
+          <div>Field signal</div>
+          <div>Read</div>
+        </div>
+        {PRIORITIES.map((p, i) => {
+          const reads = [
+            { fill: 92, cls: "warm", read: "Stronger than weight" },
+            { fill: 38, cls: "", read: "Quiet · few signals" },
+            { fill: 64, cls: "contra", read: "Wrong frame ↗" },
+            { fill: 86, cls: "warm", read: "Working · scale it" },
+            { fill: 18, cls: "", read: "No signal this week" },
+          ];
+          const r = reads[i];
+          return (
+            <div className="sc-row" key={p.n}>
+              <div className="pn">{p.n}</div>
+              <div className="pri" dangerouslySetInnerHTML={{__html: p.title}} />
+              <div className="w">{p.weight}%</div>
+              <div className={`signal-bar ${r.cls}`}>
+                <div className="fill" style={{width: r.fill + "%"}}></div>
+                <div className="marker" style={{left: p.weight + "%"}}></div>
+              </div>
+              <div className={`read ${r.cls === "warm" ? "warm" : r.cls === "contra" ? "contra" : ""}`}>{r.read}</div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* SUPPORTING */}
+      <section className="syn-section">
+        <div className="ss-h">
+          <div className="lhs">
+            <span className="n">01</span>
+            <h2>What your field is <em>confirming</em>.</h2>
+          </div>
+          <div className="ct">Supports stated priorities · {SUPPORTING.length} findings</div>
+        </div>
+        {SUPPORTING.map(s => (
+          <SignalCard key={s.id} s={s} cls="" onDrill={onDrill} />
+        ))}
+      </section>
+
+      {/* CONTRADICTING */}
+      <section className="syn-section">
+        <div className="ss-h contra">
+          <div className="lhs">
+            <span className="n">02</span>
+            <h2>What your field is <em>contradicting</em>.</h2>
+          </div>
+          <div className="ct">Pushback on priorities · {CONTRADICTING.length} findings · Read this section twice</div>
+        </div>
+        {CONTRADICTING.map(s => (
+          <SignalCard key={s.id} s={s} cls="contra" onDrill={onDrill} />
+        ))}
+      </section>
+
+      {/* EMERGING */}
+      <section className="syn-section">
+        <div className="ss-h emerging">
+          <div className="lhs">
+            <span className="n">03</span>
+            <h2>What's emerging that <em>doesn't fit</em> your priorities yet.</h2>
+          </div>
+          <div className="ct">3+ regions · ≥3 reps each · {EMERGING.length} patterns</div>
+        </div>
+        {EMERGING.map(s => (
+          <SignalCard key={s.id} s={s} cls="emerging" onDrill={onDrill} />
+        ))}
+      </section>
+
+      <footer className="syn-foot">
+        <span>Read in about six minutes. Every claim is one click from the rep observation behind it.</span>
+        <div className="actions">
+          <button>Forward to staff</button>
+          <button>Mark a finding to discuss</button>
+          <button className="primary">Adjust a priority →</button>
+        </div>
+      </footer>
+    </main>
+  );
+}
+
+function SignalCard({ s, cls, onDrill }) {
+  return (
+    <div className={`signal-card ${cls}`} onClick={() => onDrill(s.id)}>
+      <div className="left">
+        <div className={`meta-row ${cls === "contra" ? "contra" : ""}`}>
+          <span className="lk"><b>{s.pLabel}</b></span>
+          <span>·</span>
+          <span>{s.reps.length - 1}+ reps · {s.geos.reduce((a,g) => a + g.c, 0)} observations</span>
+        </div>
+        <h3 dangerouslySetInnerHTML={{__html: s.title}} />
+        <p className="judgment" dangerouslySetInnerHTML={{__html: s.judgment}} />
+        <div className="reps">
+          {s.reps.map((r, i) => (
+            <div className="rep" key={i}><span className="rk">{r.r}</span>{r.terr}</div>
+          ))}
+        </div>
+        <div className="geo">
+          <span className="geo-lbl">Geo</span>
+          <div className="pills">
+            {s.geos.map(g => (
+              <div className={`gp ${g.contra ? "contra" : ""}`} key={g.r}>
+                {g.r}<span className="ct">{g.c}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="right">
+        <div className="q-lbl">In their words</div>
+        <blockquote>"{s.quote}"</blockquote>
+        <div className="who">— {s.who}</div>
+      </div>
+    </div>
+  );
+}
+
+// ====== HQ : PRIORITIES SETUP ======
+function Priorities() {
+  return (
+    <main className="ps" data-screen-label="02 Priorities setup (HQ)">
+      <div style={{fontFamily:"Geist Mono, monospace", fontSize: 11, letterSpacing:"0.14em", textTransform:"uppercase", color:"var(--alert)", marginBottom: 16}}>Q2 2026 priorities · Set Apr 1 · Locked through Jun 30</div>
+      <h1>Five priorities. <em>One hundred points.</em></h1>
+      <p className="lede">What you want the field working against this quarter. Each priority carries weight, success criteria, and target geos. The field gets these as next-best-actions; you get the signal weighted against them.</p>
+
+      <div className="ps-list">
+        {PRIORITIES.map(p => (
+          <div className="ps-row" key={p.n}>
+            <div className="pn">{p.n}</div>
+            <div>
+              <input type="text" className="title" defaultValue={p.title.replace(/<[^>]+>/g, "")} />
+              <div className="crit">{p.crit}</div>
+            </div>
+            <div className="targets">
+              <div className="lbl">Geo focus</div>
+              <div className="geo-row">
+                {["SE","NE","MW","TX","MTN","CA","NW"].map(g => (
+                  <div key={g} className={`g ${p.geos.includes(g) || p.geos.includes("All") ? "on" : ""}`}>{g}</div>
+                ))}
+              </div>
+            </div>
+            <div className="weight">
+              <span className="v">{p.weight}</span>
+              <span className="pct">%</span>
+            </div>
+            <button className="x">×</button>
+          </div>
+        ))}
+      </div>
+
+      <div className="ps-foot">
+        <div className="total"><span className="n">100</span>/ 100 · balanced</div>
+        <button>Update priorities</button>
+      </div>
+    </main>
+  );
+}
+
+// ====== HQ : CALIBRATION ======
+function Calibration() {
+  const data = [
+    { n: "01", t: "Brisk Lemonade trial", set: 30, sig: 36, read: "Field signal stronger than weight. Worked.", cls: "up", nudge: null },
+    { n: "02", t: "C-store shelf facings", set: 25, sig: 11, read: "Field saw less signal here than weighted.", cls: "down", nudge: "Either the priority is misframed or the field isn't being asked the right question." },
+    { n: "03", t: "Southeast door count", set: 20, sig: 23, read: "Reframed by field: reorders, not new doors.", cls: "down", nudge: "Suggest splitting into two priorities in Q3: door count + reorder velocity." },
+    { n: "04", t: "Cold-vault pilot", set: 15, sig: 26, read: "Outperformed weight. Scale aggressively.", cls: "up", nudge: null },
+    { n: "05", t: "OOS reduction", set: 10, sig: 4, read: "Nearly invisible in field signal.", cls: "down", nudge: null },
+    { n: "—", t: "Sparkling category", set: 0, sig: 18, read: "Top 'unweighted' theme. 47 reps in one week.", cls: "down", nudge: "Add to Q3 planning conversation. This is the biggest signal-to-weight gap in the quarter." },
+  ];
+  return (
+    <main className="cal" data-screen-label="03 End-of-quarter calibration (HQ)">
+      <div style={{fontFamily:"Geist Mono, monospace", fontSize: 11, letterSpacing:"0.14em", textTransform:"uppercase", color:"var(--alert)", marginBottom: 16}}>Q2 2026 calibration · Last week of June</div>
+      <h1>What you said mattered. What your field <em>found</em> mattered.</h1>
+      <p className="lede">A quarterly read of where your priorities matched the signal, where they didn't, and where the field is suggesting Q3 priorities should shift.</p>
+
+      <div className="cal-row h">
+        <div></div>
+        <div>Priority</div>
+        <div>You weighted</div>
+        <div>Field signal weight</div>
+        <div>Read</div>
+      </div>
+      {data.map(d => (
+        <div className="cal-row" key={d.n}>
+          <div className="pn">{d.n}</div>
+          <div className="ttl">{d.t}</div>
+          <div className="stack">
+            <span className="lbl">Set</span>
+            {d.set}%
+            <div className="bar"><div className="fill" style={{width: (d.set * 2.5) + "%"}}></div></div>
+          </div>
+          <div className="stack">
+            <span className="lbl">Field saw</span>
+            {d.sig}%
+            <div className="bar contra"><div className="fill" style={{width: (d.sig * 2.5) + "%"}}></div></div>
+          </div>
+          <div>
+            <p className={`read ${d.cls}`}>{d.read}</p>
+            {d.nudge && <div className="nudge">{d.nudge}</div>}
+          </div>
+        </div>
+      ))}
+    </main>
+  );
+}
+
+// ====== DRILL ======
+function Drill({ id, onClose }) {
+  const s = ALL_SIGNALS.find(x => x.id === id);
+  if (!s) return null;
+  const total = s.geos.reduce((a, g) => a + g.c, 0);
+  return (
+    <div className="drill-overlay" onClick={onClose}>
+      <div className="drill" onClick={e => e.stopPropagation()} data-screen-label={`04 Signal drill · ${s.id}`}>
+        <header className="drill-h">
+          <h3>{s.pLabel}</h3>
+          <button className="x" onClick={onClose}>×</button>
+        </header>
+        <div className="drill-body">
+          <h2 style={{fontFamily:"var(--font-display)", fontWeight:400, fontSize: 28, lineHeight: 1.1, letterSpacing:"-0.015em", margin:"0 0 14px", textWrap:"balance"}}
+              dangerouslySetInnerHTML={{__html: s.title}}/>
+          <p style={{fontFamily:"var(--font-serif)", fontSize: 16, lineHeight: 1.55, color: "var(--ink-2)", margin: "0 0 24px", textWrap: "pretty"}}
+             dangerouslySetInnerHTML={{__html: s.judgment}}/>
+
+          <div className="drill-meta">
+            <div className="item">
+              <div className="k">Reps reporting</div>
+              <div className="v alert">{s.reps.length === 4 ? (parseInt(s.reps[3].r.replace("+","")) || 23) : s.reps.length}</div>
+              <div className="sub">independent observations</div>
+            </div>
+            <div className="item">
+              <div className="k">Regions</div>
+              <div className="v">{s.geos.length}</div>
+              <div className="sub">{s.geos.map(g => g.r).slice(0,3).join(", ")}</div>
+            </div>
+            <div className="item">
+              <div className="k">Time window</div>
+              <div className="v">7 days</div>
+              <div className="sub">May 18 – May 24</div>
+            </div>
+            <div className="item">
+              <div className="k">Cross-rep agreement</div>
+              <div className="v">High</div>
+              <div className="sub">93% of obs use same framing</div>
+            </div>
+          </div>
+
+          <h4 style={{fontFamily:"Geist Mono, monospace", fontSize: 11, letterSpacing:"0.14em", textTransform:"uppercase", color:"var(--muted)", margin: "0 0 14px"}}>
+            {s.obs.length} rep observations
+          </h4>
+          <div className="obs-list">
+            {s.obs.map((o, i) => (
+              <div className={`obs ${id.startsWith("c") ? "contra" : ""}`} key={i}>
+                <div className="oh">
+                  <span><span className="who">{o.who}</span> · <span className="geo">{o.geo}</span></span>
+                  <span>{o.when}</span>
+                </div>
+                <blockquote>"{o.text}"</blockquote>
+              </div>
+            ))}
+            {s.obs.length === 0 && (
+              <div style={{fontFamily:"var(--font-serif)", fontStyle:"italic", color:"var(--muted)", padding:"16px", textAlign:"center", border:"1px dashed var(--rule)", borderRadius: 4}}>
+                Underlying observations available on request. Auto-fetched from rep submissions for the 7-day window.
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ====== REP VIEW ======
+function RepView() {
+  return (
+    <div className="phones-stage" data-screen-label="05 Rep mobile · daily loop">
+      <div className="phones-head">
+        <div className="eyebrow">Field rep surface · mobile-first · zero forced behavior</div>
+        <h1>Three moments in <em>Jess Park</em>'s week.</h1>
+        <p>One question each morning. One next-best-action on each store visit. One Friday note showing her observations made it to HQ. No dashboards, no logging, no forms — the system asks her exactly one thing per day, and only when there's something worth asking.</p>
+      </div>
+      <div className="phones-row">
+        <div className="phone-col">
+          <div className="phone-cap"><span className="n">Tue 8:14am</span>Daily prompt — 30 seconds, skippable</div>
+          <PhoneDailyPrompt />
+        </div>
+        <div className="phone-col">
+          <div className="phone-cap"><span className="n">Tue 11:02am</span>Next store visit — context, not commands</div>
+          <PhoneNBA />
+        </div>
+        <div className="phone-col">
+          <div className="phone-cap"><span className="n">Fri 5:48pm</span>What HQ heard — the retention loop</div>
+          <PhoneFriday />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Phone({ children, time = "8:14" }) {
+  return (
+    <div className="phone">
+      <div className="phone-screen">
+        <div className="phone-status">
+          <span>{time}</span>
+          <span>●●● ●●</span>
+        </div>
+        <div className="phone-content">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+function PhoneDailyPrompt() {
+  return (
+    <Phone time="8:14">
+      <div className="rep-prompt">
+        <div className="top">
+          <div className="av-mini">B</div>
+          <div className="grp">
+            <div className="nm">Bellwether</div>
+            <div className="when">Today · one question</div>
+          </div>
+        </div>
+        <h2>What did you see <em>yesterday</em> that someone at HQ would want to know — but doesn't?</h2>
+        <div className="ans">
+          <span className="typed">Buckhead Publix — three different shoppers asked me about "the new pink lemonade" from the Instagram ad. We don't have it stocked.</span>
+          <span className="cursor"></span>
+          <div className="stamp">130 chars · 2 min ago</div>
+        </div>
+        <div className="voice">
+          <div className="mic">●</div>
+          <span>Hold to record instead — 30 sec max</span>
+        </div>
+        <div className="actions">
+          <button className="skip">Skip today</button>
+          <button className="send">Send to HQ →</button>
+        </div>
+      </div>
+    </Phone>
+  );
+}
+
+function PhoneNBA() {
+  return (
+    <Phone time="11:02">
+      <div className="rep-nba">
+        <div className="h">
+          <span>Next visit</span>
+          <span className="live">Live</span>
+        </div>
+        <div className="acct">
+          <h3 className="nm">Kroger · Brookhaven</h3>
+          <p className="sub">3.2 mi · arrive 11:18 · #BR-1142</p>
+        </div>
+        <div className="focus">
+          <div className="lbl"><b>Suggested focus</b> · from HQ Priority 04</div>
+          <h3>Pitch the <em>cold-vault</em> placement.</h3>
+          <p>Brookhaven has three open cold-vault slots, no Brisk SKUs in them yet. Pilots in 28 similar stores are running 2.1x ambient.</p>
+        </div>
+        <div className="stat-row">
+          <div className="stat">
+            <div className="v"><em>2.1×</em></div>
+            <div className="k">Lift in pilots</div>
+          </div>
+          <div className="stat">
+            <div className="v">+$840</div>
+            <div className="k">Wkly avg uplift</div>
+          </div>
+        </div>
+        <div className="history">
+          <div className="lbl">Last visit · May 14</div>
+          You told Andre (buyer) you'd come back with a 4-week pilot proposal. The doc is in your shared folder.
+        </div>
+        <button className="check">Open visit checklist →</button>
+      </div>
+    </Phone>
+  );
+}
+
+function PhoneFriday() {
+  return (
+    <Phone time="17:48">
+      <div className="rep-fri">
+        <div className="h">Friday note · from Bellwether</div>
+        <div className="hero">
+          <div className="badge">↑ Made HQ this week</div>
+          <h3>Your <em>Brisk Lemonade</em> observation made it to Lana's Monday brief.</h3>
+          <p>You were one of 23 reps in the Southeast who flagged customer pull on the new SKU. It's now the top supporting finding for Q2 Priority 01.</p>
+        </div>
+        <div className="quote">
+          <blockquote>"A guy at the Buckhead Publix asked me if we had 'that pink lemonade thing' from the Instagram ad."</blockquote>
+          <div className="src">— Your observation · Tue May 19 · quoted in HQ brief</div>
+        </div>
+        <div className="what-next">
+          <div className="lbl">What HQ did with it</div>
+          <p>Lana's reallocating 4,000 sample units to Southeast Publix and Kroger this week. <b>You'll have stock by Thursday.</b></p>
+        </div>
+      </div>
+    </Phone>
+  );
+}
+
+// ====== MANAGER VIEW ======
+function ManagerView({ onDrill }) {
+  return (
+    <div className="phones-stage" data-screen-label="06 Regional manager · Southeast rollup">
+      <div className="phones-head">
+        <div className="eyebrow">Regional manager surface · Same shape as HQ · scoped to one region</div>
+        <h1>Same brief, <em>Marcus</em>'s Southeast cut.</h1>
+        <p>Same Monday-morning artifact, scoped to one region. The manager sees how their team's signal rolled up to HQ, which of their reps' observations made the brief, and where their region is diverging from the company line.</p>
+      </div>
+
+      <div className="mgr">
+        <div className="mgr-card">
+          <div className="h">
+            <h3>Southeast · Wk 21 <em>rollup</em></h3>
+            <div className="meta">42 reps · 8 territories · For {MGR_USER.split(" · ")[0]}</div>
+          </div>
+          <div className="grid">
+            <div className="item">
+              <div className="k">Region observations</div>
+              <div className="v">62</div>
+              <div className="sub">+14% w/w · 88% rep participation</div>
+            </div>
+            <div className="item">
+              <div className="k">Made HQ brief</div>
+              <div className="v"><em>4</em></div>
+              <div className="sub">findings · 2 supporting · 2 contradicting</div>
+            </div>
+            <div className="item">
+              <div className="k">Top contributor</div>
+              <div className="v" style={{fontSize: 20}}>Jess Park</div>
+              <div className="sub">ATL · 5 obs cited this week</div>
+            </div>
+            <div className="item">
+              <div className="k">Regional outlier</div>
+              <div className="v" style={{fontSize: 18, color: "var(--alert)"}}>Reorder drop</div>
+              <div className="sub">SE-only signal · push to HQ</div>
+            </div>
+          </div>
+        </div>
+
+        <div className="mgr-card">
+          <div className="h">
+            <h3>What your team is saying that the <em>company line</em> isn't</h3>
+            <div className="meta">2 SE-specific findings · click to drill</div>
+          </div>
+          <div onClick={() => onDrill("c2")} style={{cursor:"pointer", padding: "16px 0", borderBottom: "1px solid var(--rule)"}}>
+            <div style={{fontFamily:"Geist Mono, monospace", fontSize: 10, letterSpacing:"0.12em", textTransform:"uppercase", color:"var(--alert)", marginBottom: 6}}>Contradicts priority 03</div>
+            <h4 style={{fontFamily:"var(--font-display)", fontSize: 22, fontWeight: 400, lineHeight: 1.2, letterSpacing:"-0.01em", margin: "0 0 8px"}} dangerouslySetInnerHTML={{__html: CONTRADICTING[1].title}}/>
+            <p style={{fontFamily:"var(--font-serif)", fontSize: 14, color: "var(--ink-2)", margin: 0, lineHeight: 1.5}}>11 of your reps surfaced this independently. The priority frame may be wrong for Southeast specifically.</p>
+          </div>
+          <div onClick={() => onDrill("s1")} style={{cursor:"pointer", padding: "16px 0"}}>
+            <div style={{fontFamily:"Geist Mono, monospace", fontSize: 10, letterSpacing:"0.12em", textTransform:"uppercase", color:"var(--accent)", marginBottom: 6}}>Supports priority 01 · region-led</div>
+            <h4 style={{fontFamily:"var(--font-display)", fontSize: 22, fontWeight: 400, lineHeight: 1.2, letterSpacing:"-0.01em", margin: "0 0 8px"}}>Southeast leads the company on Brisk Lemonade pull.</h4>
+            <p style={{fontFamily:"var(--font-serif)", fontSize: 14, color: "var(--ink-2)", margin: 0, lineHeight: 1.5}}>23 of the 29 supporting observations came from your region. Allocate sampling here first.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("app")).render(<App />);
+</script>
+<template id="agent-onboarding">
+<section data-step="welcome">
+  <div class="sb-eyebrow">Bellwether · New install</div>
+  <h1 class="sb-h1">What your <em>field</em> knows that HQ doesn't.</h1>
+  <p class="sb-lede">Bidirectional: HQ pushes priorities down, field pushes observations up. Every Monday: one page on what reps saw.</p>
+  <div class="sb-rows">
+    <div class="sb-row"><span class="k">01</span><div><div class="t">HQ priorities</div><div class="d">Five quarterly priorities pushed to the field.</div></div></div>
+    <div class="sb-row"><span class="k">02</span><div><div class="t">Field observations</div><div class="d">One question to reps each morning. 30 seconds.</div></div></div>
+    <div class="sb-row"><span class="k">03</span><div><div class="t">Monday synthesis</div><div class="d">One page: what supports, what contradicts, what&#39;s emerging.</div></div></div>
+  </div>
+  <div class="sb-actions" style="">
+    <button class="sb-btn" data-next>Open synthesis</button>
+    <button class="sb-skip" data-next>Skip onboarding</button>
+  </div>
+</section>
+<section data-step="perms">
+  <div class="sb-eyebrow">Permissions</div>
+  <h2 class="sb-h2">Two <em>permissions</em> and we're off.</h2>
+  <p class="sb-lede">Granular by surface. Revoke any time.</p>
+  <div class="sb-perm">
+    <div class="sb-perm-ic">⊙</div>
+    <div class="sb-perm-body"><div class="sb-perm-t">CRM</div><div class="sb-perm-d">Account context, last-visit notes, open opportunities.</div></div>
+    <button class="sb-perm-allow" data-perm-allow>Allow</button>
+  </div>
+  <div class="sb-perm">
+    <div class="sb-perm-ic">⊙</div>
+    <div class="sb-perm-body"><div class="sb-perm-t">Voice + text</div><div class="sb-perm-d">Field reps capture observations in 30 seconds.</div></div>
+    <button class="sb-perm-allow" data-perm-allow>Allow</button>
+  </div>
+  <div class="sb-actions" style="margin-top: 28px;">
+    <button class="sb-btn" data-next>Continue</button>
+    <button class="sb-skip" data-back>Back</button>
+  </div>
+</section>
+<section data-step="live">
+  <div class="sb-eyebrow">✓ Set up</div>
+  <h1 class="sb-h2">Monday's <em>synthesis</em> lands in your inbox + this sidebar.</h1>
+  <p class="sb-lede">Click any signal to drill into the underlying rep observations. Every claim cites the rep behind it.</p>
+  
+  <div class="sb-actions" style="margin-top: 32px;">
+    <button class="sb-btn" data-next>Open Bellwether</button>
+    <button class="sb-skip" data-restart>Restart</button>
+  </div>
+</section>
+</template>
+<script src="../shared/host-pages.js"></script>
+<script src="../shared/agent-frame.js"></script>
+</body>
+</html>

@@ -1,0 +1,960 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Settle — Decisions, not notes</title>
+<link rel="stylesheet" href="../shared/base.css" />
+<style>
+  :root {
+    --bg: #e8e6df;
+    --paper: #f3f1ea;
+    --paper-2: #d8d4c5;
+    --ink: #1a2e2c;
+    --ink-2: #2a3f3c;
+    --muted: #6e7773;
+    --rule: rgba(26, 46, 44, 0.16);
+    --rule-soft: rgba(26, 46, 44, 0.08);
+    --accent: #e08a2c;
+    --accent-2: #a8631a;
+    --teal: #1a2e2c;
+    --teal-2: #2a3f3c;
+    --stone: #e8e6df;
+    --chip-bg: rgba(26,46,44,0.08);
+    --chip-hover: rgba(26,46,44,0.16);
+    --font-display: "Newsreader", Georgia, serif;
+    --font-serif: "Newsreader", Georgia, serif;
+    --font-sans: "Inter Tight", system-ui, sans-serif;
+  }
+  body { background: var(--bg); color: var(--ink); }
+  #app { min-height: 100vh; }
+
+  /* ===== top ===== */
+  .topbar {
+    display: grid; grid-template-columns: 1fr auto 1fr;
+    padding: 16px 28px;
+    align-items: center;
+    background: var(--bg);
+    border-bottom: 1px solid var(--rule);
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(8px);
+  }
+  .brand { display: flex; gap: 10px; align-items: center; }
+  .brand-mark {
+    width: 24px; height: 24px;
+    background: var(--teal); color: var(--accent);
+    display: grid; place-items: center;
+    font-family: var(--font-display); font-style: italic; font-size: 14px;
+    border-radius: 4px;
+  }
+  .brand-name { font-family: var(--font-display); font-size: 18px; }
+  .brand-name em { font-style: italic; color: var(--accent); }
+
+  .seg {
+    display: flex; gap: 0;
+    background: rgba(26,46,44,0.07);
+    border-radius: 999px;
+    padding: 3px;
+    justify-self: center;
+  }
+  .seg button {
+    padding: 7px 16px;
+    border-radius: 999px;
+    color: var(--muted);
+    font-family: "Inter Tight"; font-size: 12px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .seg button.active {
+    background: var(--paper); color: var(--ink);
+    box-shadow: 0 1px 2px rgba(26,46,44,0.1);
+  }
+  .seg button .count {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    color: var(--accent); font-weight: 500;
+  }
+  .seg button.active .count { color: var(--accent); }
+
+  .right { justify-self: end; display: flex; align-items: center; gap: 14px;
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase;
+  }
+  .av {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--teal));
+    color: var(--paper); display: grid; place-items: center;
+    font-family: var(--font-display); font-style: italic; font-size: 12px;
+  }
+
+  /* ===== POST-MEETING CARD ===== */
+  .post {
+    max-width: 760px; margin: 36px auto 96px;
+    padding: 0 24px;
+  }
+  .post-eyebrow {
+    display: flex; align-items: center; gap: 16px;
+    margin-bottom: 20px;
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .post-eyebrow .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent); animation: pulse 1.8s infinite;
+  }
+  @keyframes pulse { 50% { opacity: 0.3; } }
+
+  .post-card {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(26,46,44,0.04);
+  }
+  .post-head {
+    padding: 22px 28px;
+    background: var(--teal); color: var(--paper);
+    display: grid; grid-template-columns: 1fr auto;
+    gap: 20px; align-items: end;
+  }
+  .post-head h1 {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: 30px; line-height: 1.05; letter-spacing: -0.02em;
+    margin: 0 0 6px;
+    text-wrap: balance;
+  }
+  .post-head h1 em { font-style: italic; color: var(--accent); }
+  .post-head .meta {
+    font-family: var(--font-serif); font-style: italic;
+    color: rgba(243, 241, 234, 0.7);
+    font-size: 14px;
+    margin: 0;
+  }
+  .post-head .stats {
+    text-align: right;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: rgba(243, 241, 234, 0.6);
+  }
+  .post-head .stats .big {
+    font-family: var(--font-display); font-size: 44px;
+    color: var(--accent); letter-spacing: -0.02em;
+    line-height: 1;
+    font-style: italic;
+  }
+
+  .post-decisions {
+    padding: 4px 0 16px;
+  }
+  .dcard {
+    padding: 22px 28px;
+    border-bottom: 1px solid var(--rule);
+    position: relative;
+  }
+  .dcard:last-child { border-bottom: 0; }
+  .dcard.flagged { background: linear-gradient(180deg, var(--paper) 0%, #f5e0c4 100%); }
+
+  .dcard .dh {
+    display: flex; gap: 12px; align-items: baseline; justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .dcard .dh .num {
+    font-family: var(--font-display); font-style: italic;
+    color: var(--accent); font-size: 22px;
+    letter-spacing: -0.02em;
+  }
+  .dcard .flag {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--accent); color: #fff;
+    padding: 4px 10px; border-radius: 999px;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+  }
+  .dcard h3 {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: 24px; line-height: 1.15; letter-spacing: -0.01em;
+    margin: 0 0 14px;
+    text-wrap: balance;
+  }
+  .dcard h3 em { font-style: italic; color: var(--accent); }
+  .dcard .reason {
+    font-family: var(--font-serif); font-size: 15px; line-height: 1.55;
+    color: var(--ink-2); margin: 0 0 14px;
+    max-width: 580px;
+    text-wrap: pretty;
+  }
+  .dcard .reason em { font-style: italic; color: var(--accent-2); }
+  .dcard .row {
+    display: grid; grid-template-columns: 96px 1fr;
+    gap: 16px; padding: 8px 0;
+    border-top: 1px dotted var(--rule);
+  }
+  .dcard .row .k {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase;
+  }
+  .dcard .row .v {
+    font-family: var(--font-serif); font-size: 14px; color: var(--ink);
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  .dcard .row .v .name {
+    font-style: italic;
+    color: var(--ink);
+    border-bottom: 1px solid var(--accent);
+    padding-bottom: 1px;
+  }
+
+  .inconsistency-card {
+    margin: 12px 0 0;
+    padding: 14px 16px;
+    background: rgba(224, 138, 44, 0.12);
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+  }
+  .inconsistency-card .ih {
+    display: flex; align-items: center; gap: 8px;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--accent-2); margin-bottom: 6px;
+  }
+  .inconsistency-card .ih .b {
+    background: var(--accent); color: #fff;
+    padding: 1px 6px; border-radius: 3px; font-size: 9px;
+  }
+  .inconsistency-card p {
+    font-family: var(--font-serif); font-size: 14px; line-height: 1.5;
+    color: var(--ink); margin: 0;
+  }
+  .inconsistency-card .compare {
+    margin-top: 10px;
+    background: var(--paper); border-radius: 4px;
+    border: 1px solid var(--rule-soft);
+    padding: 12px 14px;
+    font-family: var(--font-serif); font-size: 13px;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  .inconsistency-card .compare .lbl {
+    font-family: "Geist Mono", monospace; font-size: 9px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--accent-2);
+    display: block; margin-bottom: 3px;
+  }
+  .inconsistency-card .compare .old { color: var(--muted); font-style: italic; }
+  .inconsistency-card .compare hr { border: 0; border-top: 1px dashed var(--rule); margin: 8px 0; }
+  .inconsistency-card .actions {
+    margin-top: 10px;
+    display: flex; gap: 6px;
+  }
+  .inconsistency-card .actions button {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 5px 10px; border-radius: 999px;
+    background: rgba(26,46,44,0.06); color: var(--ink-2);
+  }
+  .inconsistency-card .actions button.primary { background: var(--accent); color: #fff; }
+
+  .post-foot {
+    padding: 18px 28px;
+    background: var(--paper-2);
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .post-foot .actions { display: flex; gap: 6px; }
+  .post-foot .actions button {
+    padding: 7px 14px; border-radius: 999px;
+    background: var(--paper); border: 1px solid var(--rule);
+    color: var(--ink);
+  }
+  .post-foot .actions button.primary { background: var(--teal); color: var(--paper); border-color: var(--teal); }
+
+  /* ===== LIBRARY ===== */
+  .lib {
+    max-width: 1240px; margin: 0 auto;
+    padding: 32px 40px 96px;
+  }
+  .lib-search {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 4px 4px 4px 22px;
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 22px;
+  }
+  .lib-search input {
+    flex: 1; padding: 12px 0;
+    font-family: var(--font-serif); font-size: 18px;
+    background: transparent; outline: none;
+    color: var(--ink);
+  }
+  .lib-search input::placeholder { color: rgba(26,46,44,0.4); font-style: italic; }
+  .lib-search button {
+    padding: 10px 18px;
+    background: var(--teal); color: var(--paper);
+    border-radius: 4px;
+    font-family: "Inter Tight"; font-size: 13px; font-weight: 500;
+  }
+  .lib-search .ic {
+    color: var(--muted); font-family: var(--font-display); font-style: italic;
+  }
+
+  .filters {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+  .filter {
+    padding: 7px 12px;
+    background: var(--paper); border: 1px solid var(--rule);
+    border-radius: 999px;
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--ink-2);
+    cursor: pointer;
+    display: inline-flex; gap: 6px; align-items: center;
+  }
+  .filter:hover { background: var(--paper-2); }
+  .filter.active { background: var(--teal); color: var(--paper); border-color: var(--teal); }
+  .filter .ct { color: var(--muted); }
+  .filter.active .ct { color: var(--accent); }
+
+  .lib-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 16px;
+  }
+  .lib-card {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 20px 22px;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.15s;
+    position: relative;
+  }
+  .lib-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .lib-card .lh {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 10px;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .lib-card .lh .tg { color: var(--accent); }
+  .lib-card h4 {
+    font-family: var(--font-display); font-size: 19px; font-weight: 400;
+    line-height: 1.25; letter-spacing: -0.005em;
+    margin: 0 0 8px;
+    text-wrap: balance;
+  }
+  .lib-card h4 em { font-style: italic; color: var(--accent); }
+  .lib-card .why {
+    font-family: var(--font-serif); font-size: 14px; line-height: 1.5;
+    color: var(--ink-2); margin: 0 0 14px;
+    text-wrap: pretty;
+  }
+  .lib-card .meta {
+    padding-top: 10px;
+    border-top: 1px solid var(--rule-soft);
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .lib-card .meta .name { color: var(--ink); font-weight: 500; }
+  .lib-card .flag {
+    position: absolute; top: 16px; right: 16px;
+    background: var(--accent); color: #fff;
+    padding: 3px 7px; border-radius: 3px;
+    font-family: "Geist Mono", monospace; font-size: 9px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+  }
+
+  /* ===== DETAIL ===== */
+  .detail {
+    max-width: 900px; margin: 0 auto;
+    padding: 32px 40px 96px;
+  }
+  .detail-back {
+    display: inline-flex; gap: 8px; align-items: center;
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 22px;
+    cursor: pointer;
+  }
+  .detail-back:hover { color: var(--ink); }
+  .detail h1 {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: clamp(36px, 4.2vw, 52px);
+    line-height: 1.05; letter-spacing: -0.025em;
+    margin: 0 0 16px;
+    text-wrap: balance;
+  }
+  .detail h1 em { font-style: italic; color: var(--accent); }
+  .detail .pill {
+    display: inline-block;
+    padding: 4px 10px;
+    background: var(--paper-2);
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--ink-2);
+    border-radius: 999px;
+    margin-bottom: 14px;
+  }
+  .detail .meta-row {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 0; padding: 18px 0;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 32px;
+  }
+  .detail .meta-row .k {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 6px;
+  }
+  .detail .meta-row .v {
+    font-family: var(--font-serif); font-size: 16px;
+    color: var(--ink);
+  }
+  .detail .meta-row .v.it { font-style: italic; }
+
+  .block { margin-bottom: 32px; }
+  .block h2 {
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--accent-2); margin: 0 0 12px;
+  }
+  .block p {
+    font-family: var(--font-serif); font-size: 17px; line-height: 1.6;
+    color: var(--ink); margin: 0 0 12px;
+    text-wrap: pretty;
+  }
+  .block blockquote {
+    margin: 0;
+    background: var(--paper); border: 1px solid var(--rule);
+    border-left: 3px solid var(--accent);
+    padding: 14px 18px;
+    border-radius: 0 4px 4px 0;
+    font-family: var(--font-serif); font-style: italic;
+    font-size: 15px; line-height: 1.5;
+    color: var(--ink);
+  }
+  .block blockquote cite {
+    display: block;
+    margin-top: 6px;
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted);
+    font-style: normal;
+  }
+
+  .related {
+    background: var(--teal); color: var(--paper);
+    padding: 24px;
+    border-radius: 6px;
+  }
+  .related h3 {
+    font-family: "Geist Mono", monospace; font-size: 11px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--accent); margin: 0 0 14px;
+  }
+  .related .rel {
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(243, 241, 234, 0.15);
+    cursor: pointer;
+    display: grid; grid-template-columns: 1fr auto;
+    gap: 12px;
+  }
+  .related .rel:last-child { border-bottom: 0; }
+  .related .rel .ttl {
+    font-family: var(--font-display); font-size: 16px;
+    color: var(--paper);
+    margin: 0 0 4px;
+    line-height: 1.25;
+  }
+  .related .rel .ttl em { font-style: italic; color: var(--accent); }
+  .related .rel .when {
+    font-family: "Geist Mono", monospace; font-size: 10px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: rgba(243, 241, 234, 0.5);
+  }
+  .related .rel .marker {
+    font-family: var(--font-display); font-style: italic;
+    color: var(--accent); font-size: 13px;
+    align-self: center;
+  }
+
+  @media (max-width: 700px) {
+    .topbar { grid-template-columns: 1fr auto; }
+    .seg { display: none; }
+    .post { padding: 0 16px; }
+    .post-head { grid-template-columns: 1fr; }
+    .detail .meta-row { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+<link rel="stylesheet" href="../shared/agent-frame.css" />
+</head>
+<body
+  data-agent-name="Settle"
+  data-agent-mark="S"
+  data-host-tab="Pricing committee — Meet"
+  data-host-url="meet.google.com/abc-defg-hij"
+  data-accent="#e08a2c"
+  data-sb-bg="#F3F1EA">
+<div id="app"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+// ====== FIXTURE: a single fresh meeting ======
+const FRESH_MEETING = {
+  title: "Pricing committee · Q2 review",
+  when: "Today · 11:00–11:38 AM · 6 attendees",
+  decisions: [
+    {
+      n: "01",
+      title: "Hold list pricing at <em>$1,200/seat/yr</em> for the enterprise tier.",
+      reason: "We considered raising to $1,400 after the Avian and Veritone wins, but Priya argued — and Maya agreed — that a price increase mid-fundraise is the wrong message to the market. Revisit Q3.",
+      decider: "Maya Okafor (CEO)",
+      dissent: "Sam Chen pushed for $1,350 as a compromise.",
+      meeting: "Pricing committee · today",
+      tags: ["Pricing", "Enterprise"],
+    },
+    {
+      n: "02",
+      flagged: true,
+      title: "Custom-pricing approval threshold moves to <em>$60K ACV</em>.",
+      reason: "Below $60K, AEs can quote within the floor. Above, Priya signs. The threshold was previously $40K. We're raising it to reduce friction on mid-market deals.",
+      decider: "Priya Sundaram (VP Sales) with Maya's sign-off",
+      dissent: "None recorded.",
+      meeting: "Pricing committee · today",
+      tags: ["Pricing", "Process"],
+      inconsistency: {
+        prior: "Custom pricing approval stays at $40K — no exceptions",
+        priorDate: "Pricing committee · Feb 7, 2026",
+        priorDecider: "Priya, with Maya's sign-off",
+      },
+    },
+    {
+      n: "03",
+      title: "Discontinue the <em>'startup tier'</em> ($300/seat/yr) for new logos starting July 1.",
+      reason: "Three quarters of CS hours per customer at this tier; <2% of revenue. Existing startup customers keep their pricing through their current contract.",
+      decider: "Maya Okafor (CEO)",
+      dissent: "Sam Chen raised concern about the developer-community signal. Recorded.",
+      meeting: "Pricing committee · today",
+      tags: ["Pricing", "Tiers"],
+    },
+  ],
+};
+
+// Library
+const LIBRARY = [
+  // most recent 3 first (matching fresh meeting), then older
+  ...FRESH_MEETING.decisions.map(d => ({
+    id: "lib-" + d.n,
+    title: d.title,
+    why: d.reason,
+    decider: d.decider,
+    meeting: d.meeting,
+    when: "Today",
+    tags: d.tags,
+    flag: d.flagged,
+  })),
+  {
+    id: "old-1",
+    title: "Cap engineering headcount at <em>28</em> through Q3.",
+    why: "Trade discussed with the board. Keeps burn margin and gives Dani room to focus the team on the agent platform.",
+    decider: "Maya Okafor", meeting: "Leadership offsite", when: "Apr 14",
+    tags: ["Hiring", "Eng"],
+  },
+  {
+    id: "old-2",
+    title: "Custom pricing approval stays at <em>$40K</em> — no exceptions.",
+    why: "Avoid AE workaround patterns we saw in Q4 2025. Approval discipline is the message.",
+    decider: "Priya, with Maya's sign-off", meeting: "Pricing committee", when: "Feb 7",
+    tags: ["Pricing", "Process"],
+    sup: true,
+  },
+  {
+    id: "old-3",
+    title: "Move to <em>weekly</em> staff-eng 1:1s starting January.",
+    why: "Three engineers raised the cadence as a retention concern.",
+    decider: "Maya Okafor", meeting: "1:1 with Dani", when: "Jan 18",
+    tags: ["People", "Eng"],
+  },
+  {
+    id: "old-4",
+    title: "Pause EU expansion until Q3.",
+    why: "Concentrate headcount on the enterprise tier. Revisit after Veritone fully onboarded.",
+    decider: "Maya Okafor", meeting: "Board prep memo", when: "Apr 28",
+    tags: ["GTM", "EU"],
+  },
+  {
+    id: "old-5",
+    title: "Promote Jamie to <em>VP Product</em> without an external search.",
+    why: "Discussed with board chair. Jamie's been doing the job for six months.",
+    decider: "Maya Okafor", meeting: "Board 1:1", when: "Jun 16, 2025",
+    tags: ["People", "Promotion"],
+  },
+  {
+    id: "old-6",
+    title: "Accept Greylock term sheet at <em>$110M</em>.",
+    why: "Lower than the Sequoia number, but better partnership fit for the next stage. Reid recommended.",
+    decider: "Maya Okafor", meeting: "Board call", when: "Jan 8, 2026",
+    tags: ["Funding"],
+  },
+];
+
+const FILTERS = [
+  { id: "all", name: "All", ct: 9 },
+  { id: "pricing", name: "Pricing", ct: 4 },
+  { id: "people", name: "People & Hiring", ct: 3 },
+  { id: "gtm", name: "GTM & EU", ct: 1 },
+  { id: "funding", name: "Funding", ct: 1 },
+  { id: "flagged", name: "Has inconsistencies", ct: 1 },
+];
+
+// ============ APP ============
+function App() {
+  const [view, setView] = useState("post"); // post | library | detail
+  const [detailId, setDetailId] = useState(null);
+  const [filter, setFilter] = useState("all");
+  const [query, setQuery] = useState("");
+
+  return (
+    <>
+      <header className="topbar">
+        <div className="brand">
+          <div className="brand-mark">S</div>
+          <div className="brand-name"><em>Settle</em></div>
+        </div>
+        <div className="seg">
+          <button className={view === "post" ? "active" : ""} onClick={() => setView("post")}>
+            Latest meeting <span className="count">3</span>
+          </button>
+          <button className={view === "library" ? "active" : ""} onClick={() => setView("library")}>
+            Decision library <span className="count">{LIBRARY.length}</span>
+          </button>
+        </div>
+        <div className="right">
+          <span>Capacity Inc.</span>
+          <div className="av">M</div>
+        </div>
+      </header>
+
+      {view === "post" && (
+        <PostCard onOpenDetail={(id) => { setDetailId(id); setView("detail"); }} onOpenLibrary={(decId) => { setView("library"); setQuery(decId === "02" ? "$60K" : ""); }} />
+      )}
+      {view === "library" && (
+        <Library
+          filter={filter} setFilter={setFilter}
+          query={query} setQuery={setQuery}
+          onOpen={(id) => { setDetailId(id); setView("detail"); }}
+        />
+      )}
+      {view === "detail" && (
+        <Detail id={detailId} back={() => setView("library")} onOpen={(id) => setDetailId(id)} />
+      )}
+    </>
+  );
+}
+
+// ====== POST-MEETING CARD ======
+function PostCard({ onOpenDetail, onOpenLibrary }) {
+  return (
+    <main className="post" data-screen-label="01 Post-meeting card">
+      <div className="post-eyebrow">
+        <span className="dot"></span>
+        <span>Just finished · 38 minutes</span>
+        <span>·</span>
+        <span>3 decisions made · 1 contradicts an older one</span>
+      </div>
+      <article className="post-card">
+        <header className="post-head">
+          <div>
+            <h1>{FRESH_MEETING.title.replace(/^/, '')}<em>.</em></h1>
+            <p className="meta">{FRESH_MEETING.when}</p>
+          </div>
+          <div className="stats">
+            <div className="big">3</div>
+            <div>decisions made</div>
+          </div>
+        </header>
+
+        <div className="post-decisions">
+          {FRESH_MEETING.decisions.map(d => (
+            <div className={`dcard ${d.flagged ? "flagged" : ""}`} key={d.n}>
+              <div className="dh">
+                <div className="num">№ {d.n}</div>
+                {d.flagged && <span className="flag">⚠ Contradicts an older decision</span>}
+              </div>
+              <h3 dangerouslySetInnerHTML={{__html: d.title}} />
+              <p className="reason">{d.reason}</p>
+
+              <div className="row">
+                <div className="k">Decider</div>
+                <div className="v"><span className="name">{d.decider}</span></div>
+              </div>
+              <div className="row">
+                <div className="k">Dissent</div>
+                <div className="v">{d.dissent}</div>
+              </div>
+              <div className="row">
+                <div className="k">Tags</div>
+                <div className="v">{d.tags.join(" · ")}</div>
+              </div>
+
+              {d.inconsistency && (
+                <div className="inconsistency-card">
+                  <div className="ih"><span className="b">Inconsistency</span><span>· Detected on save</span></div>
+                  <p>This decision moves a threshold that was set "no exceptions" three months ago. The earlier decision had the same decider and was made in the same forum.</p>
+                  <div className="compare">
+                    <span className="lbl">Today</span>
+                    <div>Custom-pricing threshold moves to <b>$60K</b>. Below, AEs quote freely.</div>
+                    <hr/>
+                    <span className="lbl">Feb 7, 2026 · {FRESH_MEETING.decisions[1].inconsistency.priorDecider}</span>
+                    <div className="old">"{FRESH_MEETING.decisions[1].inconsistency.prior}."</div>
+                  </div>
+                  <div className="actions">
+                    <button className="primary">Mark as superseded ✓</button>
+                    <button>Both true (segment changed)</button>
+                    <button onClick={() => onOpenLibrary("02")}>Open older decision →</button>
+                  </div>
+                </div>
+              )}
+
+              <div style={{marginTop: 12, display: "flex", gap: 12}}>
+                <button
+                  onClick={() => onOpenDetail("lib-" + d.n)}
+                  style={{
+                    fontFamily: "Geist Mono, monospace", fontSize: 11,
+                    letterSpacing: "0.1em", textTransform: "uppercase",
+                    color: "var(--accent-2)", display: "inline-flex", gap: 6, alignItems: "center"
+                  }}>
+                  Open detail →
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="post-foot">
+          <span>Capture from Recall.ai · 38 min · 6 attendees</span>
+          <div className="actions">
+            <button>Send to attendees</button>
+            <button>Add to library</button>
+            <button className="primary">All three confirmed</button>
+          </div>
+        </div>
+      </article>
+
+      <div style={{
+        marginTop: 24,
+        textAlign: "center",
+        fontFamily: "var(--font-serif)", fontSize: 14,
+        color: "var(--muted)", fontStyle: "italic"
+      }}>
+        Settle captures decisions, never notes. If you want a transcript, that's still Granola.
+      </div>
+    </main>
+  );
+}
+
+// ====== LIBRARY ======
+function Library({ filter, setFilter, query, setQuery, onOpen }) {
+  const filtered = LIBRARY.filter(d => {
+    if (filter === "flagged" && !d.flag && !d.sup) return false;
+    if (filter === "pricing" && !d.tags.includes("Pricing")) return false;
+    if (filter === "people" && !d.tags.some(t => ["People", "Promotion", "Hiring"].includes(t))) return false;
+    if (filter === "gtm" && !d.tags.some(t => ["GTM", "EU"].includes(t))) return false;
+    if (filter === "funding" && !d.tags.includes("Funding")) return false;
+    if (query.trim() && !(d.title + " " + d.why).toLowerCase().includes(query.toLowerCase())) return false;
+    return true;
+  });
+  return (
+    <main className="lib" data-screen-label="02 Decision library">
+      <div style={{marginBottom: 22}}>
+        <div style={{fontFamily:"Geist Mono, monospace", fontSize: 11, letterSpacing:"0.14em", textTransform:"uppercase", color:"var(--muted)", marginBottom: 14}}>Decision library · 9 decisions in 90 days</div>
+        <h1 style={{fontFamily: "var(--font-display)", fontWeight: 400, fontSize: "44px", letterSpacing: "-0.025em", margin: 0, lineHeight: 1.05}}>What have we <em style={{fontStyle:"italic", color:"var(--accent)"}}>decided</em> this quarter?</h1>
+      </div>
+
+      <div className="lib-search">
+        <span className="ic">⌕</span>
+        <input
+          type="text"
+          value={query}
+          onChange={e => setQuery(e.target.value)}
+          placeholder='Try: "Show me everything we\'ve decided about pricing this quarter"'
+        />
+        <button>Ask</button>
+      </div>
+
+      <div className="filters">
+        {FILTERS.map(f => (
+          <div key={f.id} className={`filter ${filter === f.id ? "active" : ""}`} onClick={() => setFilter(f.id)}>
+            {f.name} <span className="ct">{f.ct}</span>
+          </div>
+        ))}
+      </div>
+
+      <div className="lib-grid">
+        {filtered.map(d => (
+          <div className="lib-card" key={d.id} onClick={() => onOpen(d.id)}>
+            {d.flag && <span className="flag">⚠ Newer decision differs</span>}
+            {d.sup && <span className="flag" style={{background:"var(--muted)"}}>Superseded</span>}
+            <div className="lh">
+              <span>{d.meeting}</span>
+              <span className="tg">{d.tags.join(" · ")}</span>
+            </div>
+            <h4 dangerouslySetInnerHTML={{__html: d.title}} />
+            <p className="why">{d.why}</p>
+            <div className="meta">
+              <span className="name">{d.decider.split(" ")[0]}</span>
+              <span>{d.when}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </main>
+  );
+}
+
+// ====== DETAIL ======
+function Detail({ id, back, onOpen }) {
+  const d = LIBRARY.find(x => x.id === id) || LIBRARY[0];
+  const isFresh = id?.startsWith("lib-");
+  // related: a prior + a sibling
+  const related = LIBRARY.filter(x => x.id !== id && x.tags.some(t => d.tags.includes(t))).slice(0, 4);
+  return (
+    <main className="detail" data-screen-label={`03 Decision detail · ${d.title.replace(/<[^>]+>/g,"").slice(0,40)}`}>
+      <a className="detail-back" onClick={back}>← Decision library</a>
+
+      <div className="pill">{d.meeting} · {d.when}</div>
+      <h1 dangerouslySetInnerHTML={{__html: d.title.replace(/\.$/, "")}}></h1>
+
+      <div className="meta-row">
+        <div>
+          <div className="k">Decider</div>
+          <div className="v">{d.decider}</div>
+        </div>
+        <div>
+          <div className="k">Forum</div>
+          <div className="v">{d.meeting}</div>
+        </div>
+        <div>
+          <div className="k">Made</div>
+          <div className="v">{d.when}</div>
+        </div>
+        <div>
+          <div className="k">Status</div>
+          <div className="v it">{d.flag ? "Live · Contradicts older" : d.sup ? "Superseded" : "Live"}</div>
+        </div>
+      </div>
+
+      {d.flag && (
+        <div style={{marginBottom: 32, padding: "16px 20px", background: "rgba(224,138,44,0.12)", border: "1px solid var(--accent)", borderRadius: 6}}>
+          <div style={{fontFamily:"Geist Mono, monospace", fontSize: 10, letterSpacing:"0.14em", textTransform:"uppercase", color: "var(--accent-2)", marginBottom: 6}}>⚠ Inconsistency · awaiting your read</div>
+          <p style={{fontFamily:"var(--font-serif)", fontSize: 15, lineHeight: 1.55, margin: 0, color: "var(--ink)"}}>
+            This decision contradicts a prior decision in the same forum with the same decider. We've flagged it but haven't suppressed either — that's your call.
+          </p>
+        </div>
+      )}
+
+      <section className="block">
+        <h2>The reasoning</h2>
+        <p>{d.why}</p>
+        <p style={{color:"var(--muted)", fontSize: 15}}>The decision was framed around three trade-offs: AE friction, deal velocity below $60K, and the precedent set by the February threshold. Sam raised the developer-community concern but did not block.</p>
+      </section>
+
+      <section className="block">
+        <h2>The room</h2>
+        <p style={{margin: 0, color: "var(--ink-2)"}}>
+          <span style={{fontStyle:"italic"}}>Six attendees:</span> {d.decider}, Sam Chen (COO), Priya Sundaram (VP Sales), Dani Brooks (Eng Lead), Hadley Lin (Veritone, advisory), and Owen Brewster's seat (vacant).
+        </p>
+      </section>
+
+      <section className="block">
+        <h2>What was said</h2>
+        <blockquote>
+          "I want the threshold higher than $40K. We're leaving deals on the table because every $50K ACV deal is sitting in Priya's inbox for three days."
+          <cite>— Maya · transcribed from Recall.ai</cite>
+        </blockquote>
+        <blockquote style={{marginTop: 8}}>
+          "Fine. $60K. But the moment we see AE workaround patterns, we go back to $40K. No drift."
+          <cite>— Priya · transcribed from Recall.ai</cite>
+        </blockquote>
+      </section>
+
+      <section className="related">
+        <h3>Related decisions in this thread</h3>
+        {related.map(r => (
+          <div className="rel" key={r.id} onClick={() => onOpen(r.id)}>
+            <div>
+              <div className="ttl" dangerouslySetInnerHTML={{__html: r.title}} />
+              <div className="when">{r.meeting} · {r.when}</div>
+            </div>
+            <div className="marker">→</div>
+          </div>
+        ))}
+      </section>
+    </main>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("app")).render(<App />);
+</script>
+<template id="agent-onboarding">
+<section data-step="welcome">
+  <div class="sb-eyebrow">Settle · New install</div>
+  <h1 class="sb-h1">Decisions. <em>Not</em> notes.</h1>
+  <p class="sb-lede">Settle captures decisions made in a meeting, the reasoning, who decided, who dissented — and flags when a new decision contradicts an older one.</p>
+  <div class="sb-rows">
+    <div class="sb-row"><span class="k">01</span><div><div class="t">Post-meeting card</div><div class="d">Within 60 seconds: decisions, reasoning, deciders, dissent.</div></div></div>
+    <div class="sb-row"><span class="k">02</span><div><div class="t">Decision library</div><div class="d">Queryable: &quot;Show me everything we&#39;ve decided about pricing.&quot;</div></div></div>
+    <div class="sb-row"><span class="k">03</span><div><div class="t">Inconsistency flags</div><div class="d">New decision contradicts older? You see it on the card.</div></div></div>
+  </div>
+  <div class="sb-actions" style="">
+    <button class="sb-btn" data-next>See a capture</button>
+    <button class="sb-skip" data-next>Skip onboarding</button>
+  </div>
+</section>
+<section data-step="perms">
+  <div class="sb-eyebrow">Permissions</div>
+  <h2 class="sb-h2">Two <em>permissions</em> and we're off.</h2>
+  <p class="sb-lede">Granular by surface. Revoke any time.</p>
+  <div class="sb-perm">
+    <div class="sb-perm-ic">⊙</div>
+    <div class="sb-perm-body"><div class="sb-perm-t">Meet recordings</div><div class="sb-perm-d">Audio + transcript from meetings you choose.</div></div>
+    <button class="sb-perm-allow" data-perm-allow>Allow</button>
+  </div>
+  <div class="sb-perm">
+    <div class="sb-perm-ic">⊙</div>
+    <div class="sb-perm-body"><div class="sb-perm-t">Decision library</div><div class="sb-perm-d">Search across past decisions, encrypted at rest.</div></div>
+    <button class="sb-perm-allow" data-perm-allow>Allow</button>
+  </div>
+  <div class="sb-actions" style="margin-top: 28px;">
+    <button class="sb-btn" data-next>Continue</button>
+    <button class="sb-skip" data-back>Back</button>
+  </div>
+</section>
+<section data-step="live">
+  <div class="sb-eyebrow">✓ Set up</div>
+  <h1 class="sb-h2">After your next meeting, the <em>card</em> appears here.</h1>
+  <p class="sb-lede">Settle parses the transcript, extracts decisions, and shows them as a card — never a transcript.</p>
+  
+  <div class="sb-actions" style="margin-top: 32px;">
+    <button class="sb-btn" data-next>Open Settle</button>
+    <button class="sb-skip" data-restart>Restart</button>
+  </div>
+</section>
+</template>
+<script src="../shared/host-pages.js"></script>
+<script src="../shared/agent-frame.js"></script>
+</body>
+</html>
